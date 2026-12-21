@@ -177,7 +177,7 @@ class Playlist extends BaseModel implements HasHashids, HasImages
         return [
             'id' => (string) $this->getKey(),
             'name' => $this->name,
-            'created_at' => $this->created_at?->timestamp,
+            'created_at' => $this->created_at->timestamp,
         ];
     }
 

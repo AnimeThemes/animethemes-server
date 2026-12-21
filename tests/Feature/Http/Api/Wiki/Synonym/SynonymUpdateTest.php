@@ -33,23 +33,6 @@ test('forbidden', function (): void {
     $response->assertForbidden();
 });
 
-test('trashed', function (): void {
-    $synonym = Synonym::factory()
-        ->trashed()
-        ->forAnime()
-        ->createOne();
-
-    $parameters = Synonym::factory()->raw();
-
-    $user = User::factory()->withPermissions(CrudPermission::VIEW->format(Synonym::class))->createOne();
-
-    Sanctum::actingAs($user);
-
-    $response = put(route('api.synonym.update', ['synonym' => $synonym] + $parameters));
-
-    $response->assertNotFound();
-});
-
 test('update', function (): void {
     $synonym = Synonym::factory()->forAnime()->createOne();
 

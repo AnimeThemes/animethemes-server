@@ -17,7 +17,6 @@ return new class extends Migration
             Schema::create('anime_synonyms', function (Blueprint $table) {
                 $table->id('synonym_id');
                 $table->timestamps(6);
-                $table->softDeletes(precision: 6);
                 $table->string('text')->nullable();
                 $table->integer('type');
 

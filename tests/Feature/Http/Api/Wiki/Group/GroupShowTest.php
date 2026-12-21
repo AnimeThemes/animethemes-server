@@ -43,25 +43,6 @@ test('default', function (): void {
     );
 });
 
-test('soft delete', function (): void {
-    $group = Group::factory()->trashed()->createOne();
-
-    $group->unsetRelations();
-
-    $response = get(route('api.group.show', ['group' => $group]));
-
-    $response->assertJson(
-        json_decode(
-            json_encode(
-                new GroupJsonResource($group, new Query())
-                    ->response()
-                    ->getData()
-            ),
-            true
-        )
-    );
-});
-
 test('allowed include paths', function (): void {
     $schema = new GroupSchema();
 

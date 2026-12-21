@@ -4,14 +4,11 @@ declare(strict_types=1);
 
 namespace App\Models\Wiki;
 
-use App\Concerns\Models\SoftDeletes;
 use App\Contracts\Http\Api\InteractsWithSchema;
-use App\Contracts\Models\SoftDeletable;
 use App\Enums\Models\Wiki\ThemeType;
 use App\Events\Wiki\Theme\ThemeCreated;
 use App\Events\Wiki\Theme\ThemeDeleted;
 use App\Events\Wiki\Theme\ThemeDeleting;
-use App\Events\Wiki\Theme\ThemeRestored;
 use App\Events\Wiki\Theme\ThemeUpdated;
 use App\Http\Api\Schema\Wiki\ThemeSchema;
 use App\Models\BaseModel;
@@ -54,12 +51,11 @@ use RuntimeException;
 #[ObservedBy(ThemeObserver::class)]
 #[ScopedBy(WithoutInsertSongScope::class)]
 #[Table(Theme::TABLE, Theme::ATTRIBUTE_ID)]
-class Theme extends BaseModel implements Auditable, InteractsWithSchema, SoftDeletable
+class Theme extends BaseModel implements Auditable, InteractsWithSchema
 {
     use HasAudits;
     use HasFactory;
     use Searchable;
-    use SoftDeletes;
 
     final public const string TABLE = 'themes';
 
@@ -116,7 +112,6 @@ class Theme extends BaseModel implements Auditable, InteractsWithSchema, SoftDel
         'created' => ThemeCreated::class,
         'deleted' => ThemeDeleted::class,
         'deleting' => ThemeDeleting::class,
-        'restored' => ThemeRestored::class,
         'updated' => ThemeUpdated::class,
     ];
 
@@ -179,17 +174,24 @@ class Theme extends BaseModel implements Auditable, InteractsWithSchema, SoftDel
      */
     protected function toTypesenseArray(): array
     {
+        $this->loadMissing([
+            Theme::RELATION_SYNONYMS,
+            Theme::RELATION_SONG,
+        ]);
+
         return [
             'id' => (string) $this->getKey(),
-            'created_at' => $this->created_at->timestamp,
-
-            'type_sequence' => $this->type->localize().($this->sequence ?? 1),
             'type' => $this->type->value,
-            'sequence' => $this->sequence ?? 1,
-
-            'anime' => $this->anime->toSearchableArray(),
-            'song' => $this->song?->toSearchableArray(),
+            'type_sequence' => $this->type->localize().($this->sequence ?? 1),
+            'anime_title' => $this->anime->title,
+            'anime_title_english' => $this->anime->title_english,
+            'anime_title_native' => $this->anime->title_native,
+            'anime_synonyms' => $this->anime->synonyms->map(fn (Synonym $synonym): string => $synonym->text)->implode("\n"),
+            'anime_year' => $this->anime->year,
+            'anime_season' => $this->anime->season?->value,
             'song_title' => $this->song?->title,
+            'song_title_native' => $this->song?->title_native,
+            'created_at' => $this->created_at->timestamp,
         ];
     }
 

@@ -18,7 +18,6 @@ return new class extends Migration
                 $table->id('song_id');
                 $table->timestamp('created_at', 6)->useCurrent();
                 $table->timestamp('updated_at', 6)->useCurrent();
-                $table->softDeletes(precision: 6);
                 $table->string('title')->nullable();
             });
         }

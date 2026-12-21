@@ -33,20 +33,6 @@ test('forbidden', function (): void {
     $response->assertForbidden();
 });
 
-test('trashed', function (): void {
-    $page = Page::factory()->trashed()->createOne();
-
-    $parameters = Page::factory()->raw();
-
-    $user = User::factory()->withPermissions(CrudPermission::UPDATE->format(Page::class))->createOne();
-
-    Sanctum::actingAs($user);
-
-    $response = put(route('api.page.update', ['page' => $page] + $parameters));
-
-    $response->assertNotFound();
-});
-
 test('update', function (): void {
     $page = Page::factory()->createOne();
 

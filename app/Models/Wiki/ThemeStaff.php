@@ -4,11 +4,8 @@ declare(strict_types=1);
 
 namespace App\Models\Wiki;
 
-use App\Concerns\Models\SoftDeletes;
-use App\Contracts\Models\SoftDeletable;
 use App\Events\Wiki\ThemeStaff\ThemeStaffCreated;
 use App\Events\Wiki\ThemeStaff\ThemeStaffDeleted;
-use App\Events\Wiki\ThemeStaff\ThemeStaffRestored;
 use App\Events\Wiki\ThemeStaff\ThemeStaffUpdated;
 use App\Models\BaseModel;
 use Database\Factories\Wiki\ThemeStaffFactory;
@@ -34,11 +31,10 @@ use Spatie\EloquentSortable\SortableTrait;
  * @method static ThemeStaffFactory factory(...$parameters)
  */
 #[Table(ThemeStaff::TABLE, ThemeStaff::ATTRIBUTE_ID)]
-class ThemeStaff extends BaseModel implements Auditable, SoftDeletable, Sortable
+class ThemeStaff extends BaseModel implements Auditable, Sortable
 {
     use HasAudits;
     use HasFactory;
-    use SoftDeletes;
     use SortableTrait;
 
     final public const string TABLE = 'theme_staff';
@@ -92,7 +88,6 @@ class ThemeStaff extends BaseModel implements Auditable, SoftDeletable, Sortable
     protected $dispatchesEvents = [
         'created' => ThemeStaffCreated::class,
         'deleted' => ThemeStaffDeleted::class,
-        'restored' => ThemeStaffRestored::class,
         'updated' => ThemeStaffUpdated::class,
     ];
 

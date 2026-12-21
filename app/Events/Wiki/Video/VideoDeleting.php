@@ -12,7 +12,7 @@ use App\Models\Wiki\Video;
 /**
  * @extends BaseEvent<Video>
  */
-class VideoForceDeleting extends BaseEvent implements RemoveFromStorageEvent
+class VideoDeleting extends BaseEvent implements RemoveFromStorageEvent
 {
     /**
      * Remove the video from the buckets.

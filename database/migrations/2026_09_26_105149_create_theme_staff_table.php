@@ -27,9 +27,8 @@ return new class extends Migration
 
                 $table->timestamp('created_at')->useCurrent();
                 $table->timestamp('updated_at')->useCurrent();
-                $table->softDeletes('deleted_at');
 
-                $table->unique(['theme_id', 'artist_id', 'role', 'deleted_at'], 'unique_theme_staff');
+                $table->unique(['theme_id', 'artist_id', 'role'], 'unique_theme_staff');
             });
         }
     }

@@ -20,6 +20,7 @@ use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Config;
 
 class Typesense extends Search
 {
@@ -43,7 +44,8 @@ class Typesense extends Search
 
         /** @var \Laravel\Scout\Builder $builder */
         /** @phpstan-ignore-next-line */
-        $builder = $model::search($this->criteria->getTerm());
+        $builder = $model::search($this->criteria->getTerm())
+            ->options(Config::get('scout.typesense.model-settings.'.$model::class.'.search-parameters', []));
 
         $builder->query(function (EloquentBuilder $builder) use ($query, $schema) {
             $this->withAggregates($builder, $query, $schema);
@@ -87,6 +89,7 @@ class Typesense extends Search
     {
         /** @phpstan-ignore-next-line */
         return $this->model::search($this->criteria->getTerm())
+            ->options(Config::get('scout.typesense.model-settings.'.$this->model::class.'.search-parameters', []))
             ->query($callback)
             ->paginate($perPage, page: $page);
     }

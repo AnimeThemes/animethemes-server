@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Database\Seeders\Auth\Role;
 
 use App\Enums\Auth\CrudPermission;
-use App\Enums\Auth\ExtendedCrudPermission;
 use App\Enums\Auth\Role as RoleEnum;
 use App\Enums\Auth\SpecialPermission;
 use App\Models\Auth\Role;
@@ -47,46 +46,34 @@ class EncoderRoleSeeder extends RoleSeeder
         /** @var Role $role */
         $role = Role::findOrCreate($roleEnum->value);
 
-        $extendedCrudPermissions = array_merge(
-            CrudPermission::cases(),
-            ExtendedCrudPermission::cases(),
-        );
-
         // List Resources
         $this->configureResource($role, ExternalEntry::class, [CrudPermission::VIEW]);
         $this->configureResource($role, ExternalProfile::class, CrudPermission::cases());
         $this->configureResource($role, Playlist::class, CrudPermission::cases());
         $this->configureResource($role, PlaylistTrack::class, CrudPermission::cases());
 
-        $extendedCrudPermissions = array_merge(
-            CrudPermission::cases(),
-            [
-                ExtendedCrudPermission::RESTORE,
-            ],
-        );
-
         // User Resources
         $this->configureResource($role, Notification::class, CrudPermission::cases());
 
         // Wiki Resources
-        $this->configureResource($role, Anime::class, $extendedCrudPermissions);
-        $this->configureResource($role, Theme::class, $extendedCrudPermissions);
-        $this->configureResource($role, Entry::class, $extendedCrudPermissions);
-        $this->configureResource($role, Artist::class, $extendedCrudPermissions);
-        $this->configureResource($role, Audio::class, $extendedCrudPermissions);
-        $this->configureResource($role, Group::class, $extendedCrudPermissions);
-        $this->configureResource($role, ExternalResource::class, $extendedCrudPermissions);
-        $this->configureResource($role, Image::class, $extendedCrudPermissions);
-        $this->configureResource($role, Page::class, $extendedCrudPermissions);
-        $this->configureResource($role, Performance::class, $extendedCrudPermissions);
-        $this->configureResource($role, Series::class, $extendedCrudPermissions);
-        $this->configureResource($role, Song::class, $extendedCrudPermissions);
-        $this->configureResource($role, SongStaff::class, $extendedCrudPermissions);
-        $this->configureResource($role, Studio::class, $extendedCrudPermissions);
-        $this->configureResource($role, Synonym::class, $extendedCrudPermissions);
-        $this->configureResource($role, ThemeStaff::class, $extendedCrudPermissions);
-        $this->configureResource($role, Video::class, $extendedCrudPermissions);
-        $this->configureResource($role, VideoScript::class, $extendedCrudPermissions);
+        $this->configureResource($role, Anime::class, CrudPermission::cases());
+        $this->configureResource($role, Theme::class, CrudPermission::cases());
+        $this->configureResource($role, Entry::class, CrudPermission::cases());
+        $this->configureResource($role, Artist::class, CrudPermission::cases());
+        $this->configureResource($role, Audio::class, CrudPermission::cases());
+        $this->configureResource($role, Group::class, CrudPermission::cases());
+        $this->configureResource($role, ExternalResource::class, CrudPermission::cases());
+        $this->configureResource($role, Image::class, CrudPermission::cases());
+        $this->configureResource($role, Page::class, CrudPermission::cases());
+        $this->configureResource($role, Performance::class, CrudPermission::cases());
+        $this->configureResource($role, Series::class, CrudPermission::cases());
+        $this->configureResource($role, Song::class, CrudPermission::cases());
+        $this->configureResource($role, SongStaff::class, CrudPermission::cases());
+        $this->configureResource($role, Studio::class, CrudPermission::cases());
+        $this->configureResource($role, Synonym::class, CrudPermission::cases());
+        $this->configureResource($role, ThemeStaff::class, CrudPermission::cases());
+        $this->configureResource($role, Video::class, CrudPermission::cases());
+        $this->configureResource($role, VideoScript::class, CrudPermission::cases());
 
         // Special Permissions
         $this->configureAbilities(

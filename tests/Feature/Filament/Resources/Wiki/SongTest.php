@@ -7,8 +7,6 @@ use App\Enums\Auth\SpecialPermission;
 use App\Filament\Actions\Base\CreateAction;
 use App\Filament\Actions\Base\DeleteAction;
 use App\Filament\Actions\Base\EditAction;
-use App\Filament\Actions\Base\ForceDeleteAction;
-use App\Filament\Actions\Base\RestoreAction;
 use App\Filament\Resources\Wiki\SongResource;
 use App\Models\Auth\User;
 use App\Models\Wiki\Song as SongModel;
@@ -103,21 +101,4 @@ test('user cannot delete record', function (): void {
 
     Livewire::test(getIndexPage(SongResource::class))
         ->assertActionDoesNotExist(TestAction::make(DeleteAction::getDefaultName())->table($record));
-});
-
-test('user cannot restore record', function (): void {
-    $record = SongModel::factory()->createOne();
-
-    $record->delete();
-
-    Livewire::test(getIndexPage(SongResource::class))
-        ->filterTable('trashed', 0)
-        ->assertActionDoesNotExist(TestAction::make(RestoreAction::getDefaultName())->table($record));
-});
-
-test('user cannot force delete record', function (): void {
-    $record = SongModel::factory()->createOne();
-
-    Livewire::test(getIndexPage(SongResource::class))
-        ->assertActionDoesNotExist(TestAction::make(ForceDeleteAction::getDefaultName())->table($record));
 });

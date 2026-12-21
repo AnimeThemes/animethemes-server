@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Database\Seeders\Auth\Role;
 
 use App\Enums\Auth\CrudPermission;
-use App\Enums\Auth\ExtendedCrudPermission;
 use App\Models\Auth\Permission;
 use App\Models\Auth\Role;
 use Illuminate\Database\Seeder;
@@ -30,13 +29,13 @@ class RoleSeeder extends Seeder
     /**
      * Configure role with resource abilities.
      *
-     * @param  array<int, CrudPermission|ExtendedCrudPermission>  $abilities
+     * @param  array<int, CrudPermission>  $abilities
      */
     protected function configureResource(Role $role, string $resource, array $abilities): void
     {
         $permissions = Arr::map(
             $abilities,
-            fn (CrudPermission|ExtendedCrudPermission $ability): \Spatie\Permission\Contracts\Permission => Permission::findByName($ability->format($resource))
+            fn (CrudPermission $ability): \Spatie\Permission\Contracts\Permission => Permission::findByName($ability->format($resource))
         );
 
         $role->givePermissionTo($permissions);

@@ -80,9 +80,7 @@ return [
             'detach' => 'Detach',
             'download' => 'Download',
             'edit' => 'Edit',
-            'forcedelete' => 'Force Delete',
             'move_all' => 'Move All',
-            'restore' => 'Restore',
             'view' => 'View',
         ],
         'dump' => [
@@ -468,8 +466,6 @@ return [
         'base' => [
             'delete' => 'Delete Selected',
             'detach' => 'Detach Selected',
-            'forcedelete' => 'Force Delete Selected',
-            'restore' => 'Restore Selected',
         ],
         'discord' => [
             'notification' => [
@@ -689,7 +685,6 @@ return [
             'attached_at' => 'Attached At',
             'created_at' => 'Created At',
             'day' => 'Day',
-            'deleted_at' => 'Deleted At',
             'file_properties' => 'File Properties',
             'id' => 'ID',
             'month' => 'Month',
@@ -808,12 +803,6 @@ return [
             'slug' => [
                 'help' => 'Used as the URL Slug / Model Route Key. By default, this should be the Name lowercased and "_" replacing spaces.',
                 'name' => 'Slug',
-            ],
-        ],
-        'page_role' => [
-            'type' => [
-                'help' => 'The role of the user for this page. Ex: Viewer, Editor.',
-                'name' => 'Type',
             ],
         ],
         'song_staff' => [

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 use App\Events\Wiki\Anime\AnimeCreated;
 use App\Events\Wiki\Anime\AnimeDeleted;
-use App\Events\Wiki\Anime\AnimeRestored;
 use App\Events\Wiki\Anime\AnimeUpdated;
 use App\Models\Wiki\Anime;
 use Illuminate\Support\Arr;
@@ -22,22 +21,6 @@ test('anime deleted event dispatched', function (): void {
     $anime->delete();
 
     Event::assertDispatched(AnimeDeleted::class);
-});
-
-test('anime restored event dispatched', function (): void {
-    $anime = Anime::factory()->createOne();
-
-    $anime->restore();
-
-    Event::assertDispatched(AnimeRestored::class);
-});
-
-test('anime restores quietly', function (): void {
-    $anime = Anime::factory()->createOne();
-
-    $anime->restore();
-
-    Event::assertNotDispatched(AnimeUpdated::class);
 });
 
 test('anime updated event dispatched', function (): void {

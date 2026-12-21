@@ -4,11 +4,8 @@ declare(strict_types=1);
 
 namespace App\Models\Wiki;
 
-use App\Concerns\Models\SoftDeletes;
-use App\Contracts\Models\SoftDeletable;
 use App\Events\Wiki\Series\SeriesCreated;
 use App\Events\Wiki\Series\SeriesDeleted;
-use App\Events\Wiki\Series\SeriesRestored;
 use App\Events\Wiki\Series\SeriesUpdated;
 use App\Http\Resources\Pivot\Wiki\Resource\AnimeSeriesJsonResource;
 use App\Models\BaseModel;
@@ -34,12 +31,11 @@ use RuntimeException;
  * @method static SeriesFactory factory(...$parameters)
  */
 #[Table(Series::TABLE, Series::ATTRIBUTE_ID)]
-class Series extends BaseModel implements Auditable, SoftDeletable
+class Series extends BaseModel implements Auditable
 {
     use HasAudits;
     use HasFactory;
     use Searchable;
-    use SoftDeletes;
 
     final public const string TABLE = 'series';
 
@@ -63,7 +59,6 @@ class Series extends BaseModel implements Auditable, SoftDeletable
     protected $dispatchesEvents = [
         'created' => SeriesCreated::class,
         'deleted' => SeriesDeleted::class,
-        'restored' => SeriesRestored::class,
         'updated' => SeriesUpdated::class,
     ];
 
@@ -115,13 +110,17 @@ class Series extends BaseModel implements Auditable, SoftDeletable
      */
     protected function toTypesenseArray(): array
     {
+        $this->loadMissing(Series::RELATION_ANIME_SYNONYMS);
+
         return [
             'id' => (string) $this->getKey(),
             'title' => $this->title,
+            'anime_title_english' => $this->anime->pluck(Anime::ATTRIBUTE_TITLE_ENGLISH)->filter(fn (?string $title): bool => $title !== null)->implode("\n"),
+            'anime_title_native' => $this->anime->pluck(Anime::ATTRIBUTE_TITLE_NATIVE)->filter(fn (?string $title): bool => $title !== null)->implode("\n"),
+            'anime_synonyms' => $this->anime
+                ->map(fn (Anime $anime): string => $anime->synonyms->map(fn (Synonym $synonym): string => $synonym->text)->implode("\n"))
+                ->implode("\n"),
             'created_at' => $this->created_at->timestamp,
-            'anime' => $this->anime->map(
-                fn (Anime $anime): array => $anime->toSearchableArray()
-            )->all(),
         ];
     }
 

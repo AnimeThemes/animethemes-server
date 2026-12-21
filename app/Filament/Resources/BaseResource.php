@@ -4,17 +4,12 @@ declare(strict_types=1);
 
 namespace App\Filament\Resources;
 
-use App\Contracts\Models\SoftDeletable;
 use App\Filament\Actions\Base\DeleteAction;
 use App\Filament\Actions\Base\DetachAction;
 use App\Filament\Actions\Base\EditAction;
-use App\Filament\Actions\Base\ForceDeleteAction;
 use App\Filament\Actions\Base\ReplicateAction;
-use App\Filament\Actions\Base\RestoreAction;
 use App\Filament\Actions\Base\ViewAction;
 use App\Filament\BulkActions\Base\DeleteBulkAction;
-use App\Filament\BulkActions\Base\ForceDeleteBulkAction;
-use App\Filament\BulkActions\Base\RestoreBulkAction;
 use App\Filament\RelationManagers\Base\ActivityRelationManager;
 use App\Models\BaseModel;
 use Filament\Actions\Action;
@@ -26,11 +21,8 @@ use Filament\QueryBuilder\Constraints\DateConstraint;
 use Filament\Resources\Resource;
 use Filament\Support\Enums\Width;
 use Filament\Tables\Enums\FiltersLayout;
-use Filament\Tables\Filters\TrashedFilter;
 use Filament\Tables\Table;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\SoftDeletingScope;
 use Illuminate\Support\Facades\Gate;
 use Tapp\FilamentAuditing\RelationManagers\AuditsRelationManager;
 
@@ -74,10 +66,7 @@ abstract class BaseResource extends Resource
      */
     public static function getFilters(): array
     {
-        return [
-            TrashedFilter::make()
-                ->visible(in_array(SoftDeletable::class, class_implements(static::getModel()))),
-        ];
+        return [];
     }
 
     /**
@@ -109,10 +98,6 @@ abstract class BaseResource extends Resource
 
                 ...(Gate::allows('deleteAny', static::$model) ? [DeleteAction::make()] : []),
 
-                ...(Gate::allows('forceDeleteAny', static::$model) ? [ForceDeleteAction::make()] : []),
-
-                ...(Gate::allows('restoreAny', static::$model) ? [RestoreAction::make()] : []),
-
                 ...(Gate::allows('create', static::$model) ? [ReplicateAction::make()] : []),
 
                 ActionGroup::make(static::getRecordActions())->dropdown(false),
@@ -138,10 +123,6 @@ abstract class BaseResource extends Resource
             BulkActionGroup::make([
                 ...(Gate::allows('deleteAny', static::$model) ? [DeleteBulkAction::make()] : []),
 
-                ...(Gate::allows('forceDeleteAny', static::$model) ? [ForceDeleteBulkAction::make()] : []),
-
-                ...(Gate::allows('restoreAny', static::$model) ? [RestoreBulkAction::make()] : []),
-
                 ...$actionsIncludedInGroup,
             ]),
         ];
@@ -153,14 +134,6 @@ abstract class BaseResource extends Resource
     public static function getTableActions(): array
     {
         return [];
-    }
-
-    public static function getEloquentQuery(): Builder
-    {
-        return parent::getEloquentQuery()
-            ->withoutGlobalScopes([
-                SoftDeletingScope::class,
-            ]);
     }
 
     /**

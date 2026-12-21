@@ -4,13 +4,10 @@ declare(strict_types=1);
 
 namespace App\Models\Wiki;
 
-use App\Concerns\Models\SoftDeletes;
 use App\Contracts\Models\HasSynonyms;
 use App\Contracts\Models\Nameable;
-use App\Contracts\Models\SoftDeletable;
 use App\Events\Wiki\Synonym\SynonymCreated;
 use App\Events\Wiki\Synonym\SynonymDeleted;
-use App\Events\Wiki\Synonym\SynonymRestored;
 use App\Events\Wiki\Synonym\SynonymUpdated;
 use App\Models\BaseModel;
 use Database\Factories\Wiki\SynonymFactory;
@@ -32,11 +29,10 @@ use OwenIt\Auditing\Contracts\Auditable;
  * @method static SynonymFactory factory(...$parameters)
  */
 #[Table(Synonym::TABLE, Synonym::ATTRIBUTE_ID)]
-class Synonym extends BaseModel implements Auditable, SoftDeletable
+class Synonym extends BaseModel implements Auditable
 {
     use HasAudits;
     use HasFactory;
-    use SoftDeletes;
 
     final public const string TABLE = 'synonyms';
 
@@ -74,7 +70,6 @@ class Synonym extends BaseModel implements Auditable, SoftDeletable
     protected $dispatchesEvents = [
         'created' => SynonymCreated::class,
         'deleted' => SynonymDeleted::class,
-        'restored' => SynonymRestored::class,
         'updated' => SynonymUpdated::class,
     ];
 

@@ -18,7 +18,6 @@ return new class extends Migration
                 $table->id('audio_id');
                 $table->timestamp('created_at', 6)->useCurrent();
                 $table->timestamp('updated_at', 6)->useCurrent();
-                $table->softDeletes(precision: 6);
                 $table->string('basename');
                 $table->string('filename');
                 $table->string('path');

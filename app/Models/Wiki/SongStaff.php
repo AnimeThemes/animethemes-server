@@ -4,12 +4,9 @@ declare(strict_types=1);
 
 namespace App\Models\Wiki;
 
-use App\Concerns\Models\SoftDeletes;
-use App\Contracts\Models\SoftDeletable;
 use App\Events\Wiki\SongStaff\SongStaffCreated;
 use App\Events\Wiki\SongStaff\SongStaffDeleted;
 use App\Events\Wiki\SongStaff\SongStaffDeleting;
-use App\Events\Wiki\SongStaff\SongStaffRestored;
 use App\Events\Wiki\SongStaff\SongStaffUpdated;
 use App\Models\BaseModel;
 use Database\Factories\Wiki\SongStaffFactory;
@@ -40,11 +37,10 @@ use Spatie\EloquentSortable\SortableTrait;
  * @method static SongStaffFactory factory(...$parameters)
  */
 #[Table(SongStaff::TABLE, SongStaff::ATTRIBUTE_ID)]
-class SongStaff extends BaseModel implements Auditable, SoftDeletable, Sortable
+class SongStaff extends BaseModel implements Auditable, Sortable
 {
     use HasAudits;
     use HasFactory;
-    use SoftDeletes;
     use SortableTrait;
 
     final public const string TABLE = 'song_staff';
@@ -110,7 +106,6 @@ class SongStaff extends BaseModel implements Auditable, SoftDeletable, Sortable
         'created' => SongStaffCreated::class,
         'deleted' => SongStaffDeleted::class,
         'deleting' => SongStaffDeleting::class,
-        'restored' => SongStaffRestored::class,
         'updated' => SongStaffUpdated::class,
     ];
 

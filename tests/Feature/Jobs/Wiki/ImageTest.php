@@ -5,7 +5,6 @@ declare(strict_types=1);
 use App\Constants\FeatureConstants;
 use App\Events\Wiki\Image\ImageCreated;
 use App\Events\Wiki\Image\ImageDeleted;
-use App\Events\Wiki\Image\ImageRestored;
 use App\Events\Wiki\Image\ImageUpdated;
 use App\Jobs\SendDiscordNotificationJob;
 use App\Models\Wiki\Image;
@@ -31,18 +30,6 @@ test('image deleted sends discord notification', function (): void {
     Event::fakeExcept(ImageDeleted::class);
 
     $image->delete();
-
-    Bus::assertDispatched(SendDiscordNotificationJob::class);
-});
-
-test('image restored sends discord notification', function (): void {
-    $image = Image::factory()->createOne();
-
-    Feature::activate(FeatureConstants::ALLOW_DISCORD_NOTIFICATIONS);
-    Bus::fake(SendDiscordNotificationJob::class);
-    Event::fakeExcept(ImageRestored::class);
-
-    $image->restore();
 
     Bus::assertDispatched(SendDiscordNotificationJob::class);
 });

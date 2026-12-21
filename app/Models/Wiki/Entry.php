@@ -4,15 +4,12 @@ declare(strict_types=1);
 
 namespace App\Models\Wiki;
 
-use App\Concerns\Models\SoftDeletes;
 use App\Contracts\Http\Api\InteractsWithSchema;
 use App\Contracts\Models\HasResources;
-use App\Contracts\Models\SoftDeletable;
 use App\Enums\Models\Wiki\ThemeType;
 use App\Events\Wiki\Entry\EntryCreated;
 use App\Events\Wiki\Entry\EntryDeleted;
-use App\Events\Wiki\Entry\EntryForceDeleting;
-use App\Events\Wiki\Entry\EntryRestored;
+use App\Events\Wiki\Entry\EntryDeleting;
 use App\Events\Wiki\Entry\EntryUpdated;
 use App\Http\Api\Schema\Wiki\EntrySchema;
 use App\Http\Resources\Pivot\Wiki\Resource\EntryVideoJsonResource;
@@ -60,12 +57,11 @@ use Znck\Eloquent\Traits\BelongsToThrough as ZnckBelongsToThrough;
  * @method static EntryFactory factory(...$parameters)
  */
 #[Table(Entry::TABLE, Entry::ATTRIBUTE_ID)]
-class Entry extends BaseModel implements Auditable, HasResources, InteractsWithSchema, SoftDeletable
+class Entry extends BaseModel implements Auditable, HasResources, InteractsWithSchema
 {
     use HasAudits;
     use HasFactory;
     use Searchable;
-    use SoftDeletes;
     use ZnckBelongsToThrough;
 
     final public const string TABLE = 'entries';
@@ -118,8 +114,7 @@ class Entry extends BaseModel implements Auditable, HasResources, InteractsWithS
     protected $dispatchesEvents = [
         'created' => EntryCreated::class,
         'deleted' => EntryDeleted::class,
-        'forceDeleting' => EntryForceDeleting::class,
-        'restored' => EntryRestored::class,
+        'deleting' => EntryDeleting::class,
         'updated' => EntryUpdated::class,
     ];
 
@@ -186,11 +181,25 @@ class Entry extends BaseModel implements Auditable, HasResources, InteractsWithS
      */
     protected function toTypesenseArray(): array
     {
+        $this->loadMissing([
+            Entry::RELATION_SYNONYMS,
+            Entry::RELATION_SONG,
+        ]);
+
+        $theme = $this->theme;
+        $anime = $theme->anime;
+        $version = 'v'.$this->version;
+
         return [
             'id' => (string) $this->getKey(),
-            'theme' => $this->theme->toSearchableArray(),
-            'version' => $version = Str::of(strval($this->version))->prepend('v')->__toString(),
-            'type_sequence_version' => $this->theme->type->localize().(($this->theme->sequence ?? 1)).$version,
+            'version' => $version,
+            'type_sequence_version' => $theme->type->localize().($theme->sequence ?? 1).$version,
+            'song_title' => $theme->song?->title,
+            'song_title_native' => $theme->song?->title_native,
+            'anime_title' => $anime->title,
+            'anime_title_english' => $anime->title_english,
+            'anime_title_native' => $anime->title_native,
+            'anime_synonyms' => $anime->synonyms->map(fn (Synonym $synonym): string => $synonym->text)->implode("\n"),
             'created_at' => $this->created_at->timestamp,
         ];
     }

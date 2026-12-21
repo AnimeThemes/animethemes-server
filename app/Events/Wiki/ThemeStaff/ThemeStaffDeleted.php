@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Events\Wiki\ThemeStaff;
 
 use App\Events\Base\Wiki\WikiDeletedEvent;
-use App\Filament\Resources\Wiki\ThemeStaffResource;
 use App\Models\Wiki\ThemeStaff;
 
 /**
@@ -20,10 +19,5 @@ class ThemeStaffDeleted extends WikiDeletedEvent
         $artistName = $staff->alias ?? $staff->artist->getName();
 
         return "Theme '**{$staff->theme->getName()}**' has been detached from Artist '**{$artistName}**' as '**{$staff->role}**'.";
-    }
-
-    protected function getFilamentNotificationUrl(): string
-    {
-        return ThemeStaffResource::getUrl('view', ['record' => $this->getModel()]);
     }
 }

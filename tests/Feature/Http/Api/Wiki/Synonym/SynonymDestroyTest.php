@@ -29,21 +29,6 @@ test('forbidden', function (): void {
     $response->assertForbidden();
 });
 
-test('trashed', function (): void {
-    $synonym = Synonym::factory()
-        ->trashed()
-        ->forAnime()
-        ->createOne();
-
-    $user = User::factory()->withPermissions(CrudPermission::DELETE->format(Synonym::class))->createOne();
-
-    Sanctum::actingAs($user);
-
-    $response = delete(route('api.synonym.destroy', ['synonym' => $synonym]));
-
-    $response->assertNotFound();
-});
-
 test('deleted', function (): void {
     $synonym = Synonym::factory()->forAnime()->createOne();
 
@@ -54,5 +39,5 @@ test('deleted', function (): void {
     $response = delete(route('api.synonym.destroy', ['synonym' => $synonym]));
 
     $response->assertOk();
-    $this->assertSoftDeleted($synonym);
+    $this->assertModelMissing($synonym);
 });

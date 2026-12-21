@@ -76,7 +76,7 @@ test('deleted', function (): void {
 
     $this->assertDatabaseCount(Audio::class, $deletedAudioCount);
     foreach ($audios as $audio) {
-        $this->assertSoftDeleted($audio);
+        $this->assertModelMissing($audio);
     }
 });
 

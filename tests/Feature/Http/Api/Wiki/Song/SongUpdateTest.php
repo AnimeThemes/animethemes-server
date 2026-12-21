@@ -33,20 +33,6 @@ test('forbidden', function (): void {
     $response->assertForbidden();
 });
 
-test('trashed', function (): void {
-    $song = Song::factory()->trashed()->createOne();
-
-    $parameters = Song::factory()->raw();
-
-    $user = User::factory()->withPermissions(CrudPermission::UPDATE->format(Song::class))->createOne();
-
-    Sanctum::actingAs($user);
-
-    $response = put(route('api.song.update', ['song' => $song] + $parameters));
-
-    $response->assertNotFound();
-});
-
 test('update', function (): void {
     $song = Song::factory()->createOne();
 

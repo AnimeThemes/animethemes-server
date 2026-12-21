@@ -33,20 +33,6 @@ test('forbidden', function (): void {
     $response->assertForbidden();
 });
 
-test('trashed', function (): void {
-    $audio = Audio::factory()->trashed()->createOne();
-
-    $parameters = Audio::factory()->raw();
-
-    $user = User::factory()->withPermissions(CrudPermission::UPDATE->format(Audio::class))->createOne();
-
-    Sanctum::actingAs($user);
-
-    $response = put(route('api.audio.update', ['audio' => $audio] + $parameters));
-
-    $response->assertNotFound();
-});
-
 test('update', function (): void {
     $audio = Audio::factory()->createOne();
 

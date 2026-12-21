@@ -40,25 +40,6 @@ test('default', function (): void {
     );
 });
 
-test('soft delete', function (): void {
-    $resource = ExternalResource::factory()->trashed()->createOne();
-
-    $resource->unsetRelations();
-
-    $response = get(route('api.resource.show', ['resource' => $resource]));
-
-    $response->assertJson(
-        json_decode(
-            json_encode(
-                new ExternalResourceJsonResource($resource, new Query())
-                    ->response()
-                    ->getData()
-            ),
-            true
-        )
-    );
-});
-
 test('allowed include paths', function (): void {
     $schema = new ExternalResourceSchema();
 

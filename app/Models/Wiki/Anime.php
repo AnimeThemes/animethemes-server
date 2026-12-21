@@ -5,17 +5,14 @@ declare(strict_types=1);
 namespace App\Models\Wiki;
 
 use App\Casts\AsFuzzyDate;
-use App\Concerns\Models\SoftDeletes;
 use App\Contracts\Models\HasImages;
 use App\Contracts\Models\HasResources;
 use App\Contracts\Models\HasSynonyms;
-use App\Contracts\Models\SoftDeletable;
 use App\Enums\Models\Wiki\AnimeFormat;
 use App\Enums\Models\Wiki\AnimeSeason;
 use App\Events\Wiki\Anime\AnimeCreated;
 use App\Events\Wiki\Anime\AnimeDeleted;
 use App\Events\Wiki\Anime\AnimeDeleting;
-use App\Events\Wiki\Anime\AnimeRestored;
 use App\Events\Wiki\Anime\AnimeUpdated;
 use App\Http\Resources\Pivot\Wiki\Resource\AnimeSeriesJsonResource;
 use App\Http\Resources\Pivot\Wiki\Resource\AnimeStudioJsonResource;
@@ -69,12 +66,11 @@ use RuntimeException;
  * @method static AnimeFactory factory(...$parameters)
  */
 #[Table(Anime::TABLE, Anime::ATTRIBUTE_ID)]
-class Anime extends BaseModel implements Auditable, HasImages, HasResources, HasSynonyms, SoftDeletable
+class Anime extends BaseModel implements Auditable, HasImages, HasResources, HasSynonyms
 {
     use HasAudits;
     use HasFactory;
     use Searchable;
-    use SoftDeletes;
 
     final public const string TABLE = 'anime';
 
@@ -153,7 +149,6 @@ class Anime extends BaseModel implements Auditable, HasImages, HasResources, Has
         'created' => AnimeCreated::class,
         'deleted' => AnimeDeleted::class,
         'deleting' => AnimeDeleting::class,
-        'restored' => AnimeRestored::class,
         'updated' => AnimeUpdated::class,
     ];
 
@@ -213,24 +208,29 @@ class Anime extends BaseModel implements Auditable, HasImages, HasResources, Has
     {
         return match ($driver = Config::get('scout.driver')) {
             'collection',
-            'typesense' => (fn () => [
-                'id' => (string) $this->getKey(),
-                'format' => $this->format?->value,
-                'title' => $this->title,
-                // So TypeSense does not boost when alternative titles are the same.
-                'title_english' => $this->title_english !== $this->title
-                    ? $this->title_english
-                    : null,
-                'title_native' => $this->title_native !== $this->title
-                    ? $this->title_native
-                    : null,
-                'season' => $this->season?->value,
-                'year' => $this->year,
-                'created_at' => $this->created_at->timestamp,
-                'synonyms' => $this->synonyms->map(fn (Synonym $synonym) => $synonym->text)->all(),
-            ])(),
+            'typesense' => $this->toTypesenseArray(),
             default => throw new RuntimeException("Unsupported {$driver} search driver configured."),
         };
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    protected function toTypesenseArray(): array
+    {
+        $this->loadMissing(Anime::RELATION_SYNONYMS);
+
+        return [
+            'id' => (string) $this->getKey(),
+            'title' => $this->title,
+            'title_english' => $this->title_english,
+            'title_native' => $this->title_native,
+            'format' => $this->format?->value,
+            'season' => $this->season?->value,
+            'year' => $this->year,
+            'created_at' => $this->created_at->timestamp,
+            'synonyms' => $this->synonyms->map(fn (Synonym $synonym): string => $synonym->text)->implode("\n"),
+        ];
     }
 
     /**

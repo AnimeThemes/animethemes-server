@@ -4,11 +4,8 @@ declare(strict_types=1);
 
 namespace App\Models\Wiki;
 
-use App\Concerns\Models\SoftDeletes;
-use App\Contracts\Models\SoftDeletable;
 use App\Events\Wiki\Group\GroupCreated;
 use App\Events\Wiki\Group\GroupDeleted;
-use App\Events\Wiki\Group\GroupRestored;
 use App\Events\Wiki\Group\GroupUpdated;
 use App\Models\BaseModel;
 use Database\Factories\Wiki\GroupFactory;
@@ -17,8 +14,11 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Config;
+use Laravel\Scout\Searchable;
 use OwenIt\Auditing\Auditable as HasAudits;
 use OwenIt\Auditing\Contracts\Auditable;
+use RuntimeException;
 
 /**
  * @property Collection<int, Theme> $animethemes
@@ -30,11 +30,11 @@ use OwenIt\Auditing\Contracts\Auditable;
  * @method static GroupFactory factory(...$parameters)
  */
 #[Table(Group::TABLE, Group::ATTRIBUTE_ID)]
-class Group extends BaseModel implements Auditable, SoftDeletable
+class Group extends BaseModel implements Auditable
 {
     use HasAudits;
     use HasFactory;
-    use SoftDeletes;
+    use Searchable;
 
     final public const string TABLE = 'groups';
 
@@ -60,7 +60,6 @@ class Group extends BaseModel implements Auditable, SoftDeletable
     protected $dispatchesEvents = [
         'created' => GroupCreated::class,
         'deleted' => GroupDeleted::class,
-        'restored' => GroupRestored::class,
         'updated' => GroupUpdated::class,
     ];
 
@@ -84,6 +83,30 @@ class Group extends BaseModel implements Auditable, SoftDeletable
         return [
             Group::ATTRIBUTE_NAME => 'string',
             Group::ATTRIBUTE_SLUG => 'string',
+        ];
+    }
+
+    /**
+     * Get the indexable data array for the model.
+     */
+    public function toSearchableArray(): array
+    {
+        return match ($driver = Config::get('scout.driver')) {
+            'collection',
+            'typesense' => $this->toTypesenseArray(),
+            default => throw new RuntimeException("Unsupported {$driver} search driver configured."),
+        };
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    protected function toTypesenseArray(): array
+    {
+        return [
+            'id' => (string) $this->getKey(),
+            'name' => $this->name,
+            'created_at' => $this->created_at->timestamp,
         ];
     }
 

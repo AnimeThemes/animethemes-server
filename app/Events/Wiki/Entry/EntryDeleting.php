@@ -10,4 +10,4 @@ use App\Models\Wiki\Entry;
 /**
  * @extends BaseEvent<Entry>
  */
-class EntryForceDeleting extends BaseEvent {}
+class EntryDeleting extends BaseEvent {}

@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use App\Enums\Models\Wiki\ImageFacet;
-use App\Events\Wiki\Image\ImageForceDeleting;
+use App\Events\Wiki\Image\ImageDeleting;
 use App\Models\List\Playlist;
 use App\Models\Wiki\Anime;
 use App\Models\Wiki\Artist;
@@ -110,7 +110,7 @@ test('image storage deletion', function (): void {
 });
 
 test('image storage force deletion', function (): void {
-    Event::fakeExcept(ImageForceDeleting::class);
+    Event::fakeExcept(ImageDeleting::class);
 
     $fs = Storage::fake(Config::get('image.disk'));
     $file = File::fake()->image(fake()->word().'.jpg');
@@ -123,7 +123,7 @@ test('image storage force deletion', function (): void {
         Image::ATTRIBUTE_PATH => $fsFile,
     ]);
 
-    $image->forceDelete();
+    $image->delete();
 
     expect($fs->exists($image->path))->toBeFalse();
 });

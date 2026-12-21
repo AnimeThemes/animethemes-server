@@ -44,28 +44,6 @@ test('default', function (): void {
     );
 });
 
-test('soft delete', function (): void {
-    $entry = Entry::factory()
-        ->trashed()
-        ->for(Theme::factory()->for(Anime::factory()))
-        ->createOne();
-
-    $entry->unsetRelations();
-
-    $response = get(route('api.animethemeentry.show', ['animethemeentry' => $entry]));
-
-    $response->assertJson(
-        json_decode(
-            json_encode(
-                new EntryJsonResource($entry, new Query())
-                    ->response()
-                    ->getData()
-            ),
-            true
-        )
-    );
-});
-
 test('allowed include paths', function (): void {
     $schema = new EntrySchema();
 

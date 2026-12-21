@@ -29,18 +29,6 @@ test('forbidden', function (): void {
     $response->assertForbidden();
 });
 
-test('trashed', function (): void {
-    $image = Image::factory()->trashed()->createOne();
-
-    $user = User::factory()->withPermissions(CrudPermission::DELETE->format(Image::class))->createOne();
-
-    Sanctum::actingAs($user);
-
-    $response = delete(route('api.image.destroy', ['image' => $image]));
-
-    $response->assertNotFound();
-});
-
 test('deleted', function (): void {
     $image = Image::factory()->createOne();
 
@@ -51,5 +39,5 @@ test('deleted', function (): void {
     $response = delete(route('api.image.destroy', ['image' => $image]));
 
     $response->assertOk();
-    $this->assertSoftDeleted($image);
+    $this->assertModelMissing($image);
 });

@@ -29,18 +29,6 @@ test('forbidden', function (): void {
     $response->assertForbidden();
 });
 
-test('trashed', function (): void {
-    $resource = ExternalResource::factory()->trashed()->createOne();
-
-    $user = User::factory()->withPermissions(CrudPermission::DELETE->format(ExternalResource::class))->createOne();
-
-    Sanctum::actingAs($user);
-
-    $response = delete(route('api.resource.destroy', ['resource' => $resource]));
-
-    $response->assertNotFound();
-});
-
 test('deleted', function (): void {
     $resource = ExternalResource::factory()->createOne();
 
@@ -51,5 +39,5 @@ test('deleted', function (): void {
     $response = delete(route('api.resource.destroy', ['resource' => $resource]));
 
     $response->assertOk();
-    $this->assertSoftDeleted($resource);
+    $this->assertModelMissing($resource);
 });

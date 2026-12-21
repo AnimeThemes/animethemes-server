@@ -18,7 +18,6 @@ return new class extends Migration
                 $table->id('theme_id');
                 $table->timestamp('created_at', 6)->useCurrent();
                 $table->timestamp('updated_at', 6)->useCurrent();
-                $table->softDeletes(precision: 6);
                 $table->integer('type');
                 $table->integer('sequence')->nullable();
                 $table->string('slug');

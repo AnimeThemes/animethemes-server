@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\Wiki\Video;
 
 use App\Actions\Http\Api\DestroyAction;
-use App\Actions\Http\Api\ForceDeleteAction;
 use App\Actions\Http\Api\IndexAction;
-use App\Actions\Http\Api\RestoreAction;
 use App\Actions\Http\Api\ShowAction;
 use App\Actions\Http\Api\StoreAction;
 use App\Actions\Http\Api\UpdateAction;
@@ -64,23 +62,9 @@ class ScriptController extends BaseController
         return new ScriptJsonResource($updated, new Query());
     }
 
-    public function destroy(VideoScript $videoscript, DestroyAction $action): ScriptJsonResource
+    public function destroy(VideoScript $videoscript, DestroyAction $action): JsonResponse
     {
-        $deleted = $action->destroy($videoscript);
-
-        return new ScriptJsonResource($deleted, new Query());
-    }
-
-    public function restore(VideoScript $videoscript, RestoreAction $action): ScriptJsonResource
-    {
-        $restored = $action->restore($videoscript);
-
-        return new ScriptJsonResource($restored, new Query());
-    }
-
-    public function forceDelete(VideoScript $videoscript, ForceDeleteAction $action): JsonResponse
-    {
-        $message = $action->forceDelete($videoscript);
+        $message = $action->delete($videoscript);
 
         return new JsonResponse([
             'message' => $message,

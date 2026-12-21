@@ -5,7 +5,6 @@ declare(strict_types=1);
 use App\Constants\FeatureConstants;
 use App\Events\Wiki\Synonym\SynonymCreated;
 use App\Events\Wiki\Synonym\SynonymDeleted;
-use App\Events\Wiki\Synonym\SynonymRestored;
 use App\Events\Wiki\Synonym\SynonymUpdated;
 use App\Jobs\SendDiscordNotificationJob;
 use App\Models\Wiki\Anime;
@@ -34,18 +33,6 @@ test('synonym deleted sends discord notification', function (): void {
     Event::fakeExcept(SynonymDeleted::class);
 
     $synonym->delete();
-
-    Bus::assertDispatched(SendDiscordNotificationJob::class);
-});
-
-test('synonym restored sends discord notification', function (): void {
-    $synonym = Synonym::factory()->forAnime()->createOne();
-
-    Feature::activate(FeatureConstants::ALLOW_DISCORD_NOTIFICATIONS);
-    Bus::fake(SendDiscordNotificationJob::class);
-    Event::fakeExcept(SynonymRestored::class);
-
-    $synonym->restore();
 
     Bus::assertDispatched(SendDiscordNotificationJob::class);
 });

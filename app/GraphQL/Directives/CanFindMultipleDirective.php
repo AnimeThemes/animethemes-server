@@ -15,11 +15,7 @@ use Nuwave\Lighthouse\Exceptions\ClientSafeModelNotFoundException;
 use Nuwave\Lighthouse\Exceptions\DefinitionException;
 use Nuwave\Lighthouse\Execution\ResolveInfo;
 use Nuwave\Lighthouse\Schema\AST\ASTHelper;
-use Nuwave\Lighthouse\SoftDeletes\ForceDeleteDirective;
-use Nuwave\Lighthouse\SoftDeletes\RestoreDirective;
-use Nuwave\Lighthouse\SoftDeletes\TrashedDirective;
 use Nuwave\Lighthouse\Support\Contracts\GraphQLContext;
-use Nuwave\Lighthouse\Support\Utils;
 
 class CanFindMultipleDirective extends BaseCanDirective
 {
@@ -102,25 +98,6 @@ GRAPHQL;
         foreach ($this->getModelClasses() as $modelClass) {
             $queryBuilder = $modelClass::query();
 
-            $argumentSetDirectives = $resolveInfo->argumentSet->directives;
-            $directivesContainsForceDelete = $argumentSetDirectives->contains(
-                Utils::instanceofMatcher(ForceDeleteDirective::class),
-            );
-            if ($directivesContainsForceDelete) {
-                /** @see \Illuminate\Database\Eloquent\SoftDeletes */
-                // @phpstan-ignore-next-line because it involves mixins
-                $queryBuilder->withTrashed();
-            }
-
-            $directivesContainsRestore = $argumentSetDirectives->contains(
-                Utils::instanceofMatcher(RestoreDirective::class),
-            );
-            if ($directivesContainsRestore) {
-                /** @see \Illuminate\Database\Eloquent\SoftDeletes */
-                // @phpstan-ignore-next-line because it involves mixins
-                $queryBuilder->onlyTrashed();
-            }
-
             try {
                 $enhancedBuilder = $resolveInfo->enhanceBuilder(
                     $queryBuilder,
@@ -129,7 +106,6 @@ GRAPHQL;
                     $args,
                     $context,
                     $resolveInfo,
-                    Utils::instanceofMatcher(TrashedDirective::class),
                 );
                 assert($enhancedBuilder instanceof EloquentBuilder);
 

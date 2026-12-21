@@ -45,25 +45,6 @@ test('forbidden', function (): void {
     $response->assertForbidden();
 });
 
-test('trashed', function (): void {
-    $image = Image::factory()->trashed()->createOne();
-
-    $facet = Arr::random(ImageFacet::cases());
-
-    $parameters = array_merge(
-        Image::factory()->raw(),
-        [Image::ATTRIBUTE_FACET => $facet->localize()],
-    );
-
-    $user = User::factory()->withPermissions(CrudPermission::UPDATE->format(Image::class))->createOne();
-
-    Sanctum::actingAs($user);
-
-    $response = put(route('api.image.update', ['image' => $image] + $parameters));
-
-    $response->assertNotFound();
-});
-
 test('update', function (): void {
     $image = Image::factory()->createOne();
 

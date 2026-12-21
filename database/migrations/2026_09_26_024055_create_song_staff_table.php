@@ -40,10 +40,9 @@ return new class extends Migration
                 $table->integer('relevance')->default(1);
                 $table->timestamp('created_at', 6)->useCurrent();
                 $table->timestamp('updated_at', 6)->useCurrent();
-                $table->softDeletes('deleted_at', 6);
 
                 $table->unique(
-                    ['song_id', 'artist_id', 'member_id', 'role', 'deleted_at'],
+                    ['song_id', 'artist_id', 'member_id', 'role'],
                     'unique_song_staff'
                 );
             });

@@ -5,7 +5,6 @@ declare(strict_types=1);
 use App\Constants\FeatureConstants;
 use App\Events\Document\Page\PageCreated;
 use App\Events\Document\Page\PageDeleted;
-use App\Events\Document\Page\PageRestored;
 use App\Events\Document\Page\PageUpdated;
 use App\Jobs\SendDiscordNotificationJob;
 use App\Models\Document\Page;
@@ -31,18 +30,6 @@ test('page deleted sends discord notification', function (): void {
     Event::fakeExcept(PageDeleted::class);
 
     $page->delete();
-
-    Bus::assertDispatched(SendDiscordNotificationJob::class);
-});
-
-test('page restored sends discord notification', function (): void {
-    $page = Page::factory()->createOne();
-
-    Feature::activate(FeatureConstants::ALLOW_DISCORD_NOTIFICATIONS);
-    Bus::fake(SendDiscordNotificationJob::class);
-    Event::fakeExcept(PageRestored::class);
-
-    $page->restore();
 
     Bus::assertDispatched(SendDiscordNotificationJob::class);
 });

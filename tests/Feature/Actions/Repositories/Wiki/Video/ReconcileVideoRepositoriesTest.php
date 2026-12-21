@@ -76,7 +76,7 @@ test('deleted', function (): void {
 
     $this->assertDatabaseCount(Video::class, $deletedVideoCount);
     foreach ($videos as $video) {
-        $this->assertSoftDeleted($video);
+        $this->assertModelMissing($video);
     }
 });
 

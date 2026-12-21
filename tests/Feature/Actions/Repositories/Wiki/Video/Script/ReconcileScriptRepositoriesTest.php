@@ -75,6 +75,6 @@ test('deleted', function (): void {
 
     $this->assertDatabaseCount(VideoScript::class, $deletedScriptCount);
     foreach ($scripts as $script) {
-        $this->assertSoftDeleted($script);
+        $this->assertModelMissing($script);
     }
 });

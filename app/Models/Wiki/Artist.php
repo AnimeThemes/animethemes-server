@@ -4,15 +4,11 @@ declare(strict_types=1);
 
 namespace App\Models\Wiki;
 
-use App\Concerns\Models\SoftDeletes;
 use App\Contracts\Models\HasImages;
 use App\Contracts\Models\HasResources;
 use App\Contracts\Models\HasSynonyms;
-use App\Contracts\Models\SoftDeletable;
 use App\Events\Wiki\Artist\ArtistCreated;
 use App\Events\Wiki\Artist\ArtistDeleted;
-use App\Events\Wiki\Artist\ArtistForceDeleted;
-use App\Events\Wiki\Artist\ArtistRestored;
 use App\Events\Wiki\Artist\ArtistUpdated;
 use App\Http\Resources\Pivot\Wiki\Resource\ArtistMemberJsonResource;
 use App\Models\BaseModel;
@@ -53,13 +49,12 @@ use Staudenmeir\EloquentHasManyDeep\HasRelationships;
  * @method static ArtistFactory factory(...$parameters)
  */
 #[Table(Artist::TABLE, Artist::ATTRIBUTE_ID)]
-class Artist extends BaseModel implements Auditable, HasImages, HasResources, HasSynonyms, SoftDeletable
+class Artist extends BaseModel implements Auditable, HasImages, HasResources, HasSynonyms
 {
     use HasAudits;
     use HasFactory;
     use HasRelationships;
     use Searchable;
-    use SoftDeletes;
 
     final public const string TABLE = 'artists';
 
@@ -113,8 +108,6 @@ class Artist extends BaseModel implements Auditable, HasImages, HasResources, Ha
     protected $dispatchesEvents = [
         'created' => ArtistCreated::class,
         'deleted' => ArtistDeleted::class,
-        'forceDeleted' => ArtistForceDeleted::class,
-        'restored' => ArtistRestored::class,
         'updated' => ArtistUpdated::class,
     ];
 
@@ -151,8 +144,8 @@ class Artist extends BaseModel implements Auditable, HasImages, HasResources, Ha
     protected function makeAllSearchableUsing(Builder $query): Builder
     {
         return $query->with([
-            Artist::RELATION_PERFORMANCES,
-            Artist::RELATION_MEMBER_PERFORMANCES,
+            Artist::RELATION_SONG_STAFF,
+            Artist::RELATION_MEMBER_SONG_STAFF,
             Artist::RELATION_SYNONYMS,
         ]);
     }
@@ -174,26 +167,29 @@ class Artist extends BaseModel implements Auditable, HasImages, HasResources, Ha
      */
     protected function toTypesenseArray(): array
     {
+        $this->loadMissing([
+            Artist::RELATION_SONG_STAFF,
+            Artist::RELATION_MEMBER_SONG_STAFF,
+            Artist::RELATION_SYNONYMS,
+        ]);
+
+        $nameNative = $this->name_native !== $this->name ? $this->name_native : null;
+        $synonyms = $this->synonyms->map(fn (Synonym $synonym): string => $synonym->text);
+
         return [
             'id' => (string) $this->getKey(),
             'name' => $this->name,
-            // So TypeSense does not boost when alternative names are the same.
-            'name_native' => $this->name_native !== $this->name ? $this->name_native : null,
+            'name_native' => $nameNative,
             'created_at' => $this->created_at->timestamp,
-            'synonyms' => $synonyms = $this->synonyms->map(fn (Synonym $synonym) => $synonym->text)->all(),
-            'as' => $as = $this->performances->map(fn (Performance $performance) => $performance->as)
+            'as' => $this->songStaff->map(fn (SongStaff $staff): ?string => $staff->as)
                 ->toBase()
-                ->concat($this->memberPerformances->map(fn (Performance $performance) => $performance->member_as))
-                ->filter()
-                ->unique()
-                ->values()
-                ->all(),
-            'search_text' => implode(' ', [
-                $this->name,
-                $this->name_native,
-                ...$synonyms,
-                // ...$as,
-            ]),
+                ->concat($this->memberSongStaff->map(fn (SongStaff $staff): ?string => $staff->member_as))
+                ->filter(fn (?string $as): bool => $as !== null)
+                ->implode("\n"),
+            'synonyms' => $synonyms->implode("\n"),
+            'search_text' => collect([$this->name, $synonyms->implode(''), $nameNative])
+                ->filter(fn (?string $text): bool => $text !== null)
+                ->implode(' '),
         ];
     }
 
