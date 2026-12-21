@@ -22,7 +22,7 @@ test('fails query season anime field without year', function (): void {
                         }
                     }
                 }
-                seasons {
+                seasons: season {
                     season
                     anime {
                         data {
@@ -55,7 +55,7 @@ test('query season & seasons field', function (): void {
                 season(season: $season) {
                     season
                 }
-                seasons {
+                seasons: season {
                     season
                 }
             }
@@ -99,7 +99,7 @@ test('query season anime field with year', function (): void {
                         }
                     }
                 }
-                seasons {
+                seasons: season {
                     season
                     anime {
                         data {

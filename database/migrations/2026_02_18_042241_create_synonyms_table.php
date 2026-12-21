@@ -19,7 +19,8 @@ return new class extends Migration
                 $table->morphs('synonymable');
                 $table->string('text');
                 $table->integer('type');
-                $table->timestamps(6);
+                $table->timestamp('created_at', 6)->useCurrent();
+                $table->timestamp('updated_at', 6)->useCurrent();
                 $table->softDeletes(precision: 6);
             });
         }
