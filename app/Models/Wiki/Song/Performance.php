@@ -4,12 +4,9 @@ declare(strict_types=1);
 
 namespace App\Models\Wiki\Song;
 
-use App\Concerns\Models\SoftDeletes;
-use App\Contracts\Models\SoftDeletable;
 use App\Events\Wiki\Song\Performance\PerformanceCreated;
 use App\Events\Wiki\Song\Performance\PerformanceDeleted;
 use App\Events\Wiki\Song\Performance\PerformanceDeleting;
-use App\Events\Wiki\Song\Performance\PerformanceRestored;
 use App\Events\Wiki\Song\Performance\PerformanceUpdated;
 use App\Models\BaseModel;
 use App\Models\Wiki\Artist;
@@ -41,11 +38,10 @@ use Spatie\EloquentSortable\SortableTrait;
  * @method static PerformanceFactory factory(...$parameters)
  */
 #[Table(Performance::TABLE, Performance::ATTRIBUTE_ID)]
-class Performance extends BaseModel implements Auditable, SoftDeletable, Sortable
+class Performance extends BaseModel implements Auditable, Sortable
 {
     use HasAudits;
     use HasFactory;
-    use SoftDeletes;
     use SortableTrait;
 
     final public const string TABLE = 'performances';
@@ -75,7 +71,6 @@ class Performance extends BaseModel implements Auditable, SoftDeletable, Sortabl
         'created' => PerformanceCreated::class,
         'deleted' => PerformanceDeleted::class,
         'deleting' => PerformanceDeleting::class,
-        'restored' => PerformanceRestored::class,
         'updated' => PerformanceUpdated::class,
     ];
 

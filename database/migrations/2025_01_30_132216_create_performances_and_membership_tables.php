@@ -32,9 +32,8 @@ return new class extends Migration
                 $table->string('member_as')->nullable();
                 $table->integer('relevance')->default(1);
                 $table->timestamps(6);
-                $table->softDeletes('deleted_at', 6);
 
-                $table->unique(['song_id', 'artist_id', 'member_id', 'deleted_at'], 'unique_performance');
+                $table->unique(['song_id', 'artist_id', 'member_id'], 'unique_performance');
             });
         }
     }

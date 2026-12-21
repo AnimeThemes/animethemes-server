@@ -6,7 +6,7 @@ use App\Constants\Config\VideoConstants;
 use App\Enums\Models\List\PlaylistVisibility;
 use App\Enums\Models\Wiki\VideoOverlap;
 use App\Enums\Models\Wiki\VideoSource;
-use App\Events\Wiki\Video\VideoForceDeleting;
+use App\Events\Wiki\Video\VideoDeleting;
 use App\Models\List\Playlist;
 use App\Models\List\Playlist\PlaylistTrack;
 use App\Models\Wiki\Anime;
@@ -310,7 +310,7 @@ test('video storage deletion', function (): void {
 });
 
 test('video storage force deletion', function (): void {
-    Event::fakeExcept(VideoForceDeleting::class);
+    Event::fakeExcept(VideoDeleting::class);
 
     $fs = Storage::fake(Config::get(VideoConstants::DEFAULT_DISK_QUALIFIED));
     $file = File::fake()->create(fake()->word().'.webm', fake()->randomDigitNotNull());
@@ -320,7 +320,7 @@ test('video storage force deletion', function (): void {
         Video::ATTRIBUTE_PATH => $fsFile,
     ]);
 
-    $video->forceDelete();
+    $video->delete();
 
     $this->assertFalse($fs->exists($video->path));
 });

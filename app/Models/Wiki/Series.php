@@ -4,12 +4,9 @@ declare(strict_types=1);
 
 namespace App\Models\Wiki;
 
-use App\Concerns\Models\SoftDeletes;
 use App\Concerns\Models\Submitable;
-use App\Contracts\Models\SoftDeletable;
 use App\Events\Wiki\Series\SeriesCreated;
 use App\Events\Wiki\Series\SeriesDeleted;
-use App\Events\Wiki\Series\SeriesRestored;
 use App\Events\Wiki\Series\SeriesUpdated;
 use App\Http\Resources\Pivot\Wiki\Resource\AnimeSeriesJsonResource;
 use App\Models\BaseModel;
@@ -37,12 +34,11 @@ use RuntimeException;
  * @method static SeriesFactory factory(...$parameters)
  */
 #[Table(Series::TABLE, Series::ATTRIBUTE_ID)]
-class Series extends BaseModel implements Auditable, SoftDeletable
+class Series extends BaseModel implements Auditable
 {
     use HasAudits;
     use HasFactory;
     use Searchable;
-    use SoftDeletes;
     use Submitable;
 
     final public const string TABLE = 'series';
@@ -64,7 +60,6 @@ class Series extends BaseModel implements Auditable, SoftDeletable
     protected $dispatchesEvents = [
         'created' => SeriesCreated::class,
         'deleted' => SeriesDeleted::class,
-        'restored' => SeriesRestored::class,
         'updated' => SeriesUpdated::class,
     ];
 

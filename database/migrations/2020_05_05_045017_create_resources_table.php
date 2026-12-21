@@ -18,7 +18,6 @@ return new class extends Migration
                 $table->id('resource_id');
                 $table->timestamp('created_at', 6)->useCurrent();
                 $table->timestamp('updated_at', 6)->useCurrent();
-                $table->softDeletes(precision: 6);
                 $table->integer('site');
                 $table->string('link');
                 $table->integer('external_id')->nullable();

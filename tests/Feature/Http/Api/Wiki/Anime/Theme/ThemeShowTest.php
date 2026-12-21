@@ -53,28 +53,6 @@ test('default', function (): void {
     );
 });
 
-test('soft delete', function (): void {
-    $theme = AnimeTheme::factory()
-        ->trashed()
-        ->for(Anime::factory())
-        ->createOne();
-
-    $theme->unsetRelations();
-
-    $response = get(route('api.animetheme.show', ['animetheme' => $theme]));
-
-    $response->assertJson(
-        json_decode(
-            json_encode(
-                new ThemeJsonResource($theme, new Query())
-                    ->response()
-                    ->getData()
-            ),
-            true
-        )
-    );
-});
-
 test('allowed include paths', function (): void {
     $schema = new ThemeSchema();
 

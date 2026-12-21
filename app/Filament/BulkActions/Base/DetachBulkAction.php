@@ -17,6 +17,6 @@ class DetachBulkAction extends BaseDetachBulkAction
 
         $this->authorize(true);
 
-        $this->before(fn (string $model) => Gate::authorize('forceDeleteAny', $model));
+        $this->before(fn (string $model) => Gate::authorize('deleteAny', $model));
     }
 }

@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\Wiki;
 
 use App\Actions\Http\Api\DestroyAction;
-use App\Actions\Http\Api\ForceDeleteAction;
 use App\Actions\Http\Api\IndexAction;
-use App\Actions\Http\Api\RestoreAction;
 use App\Actions\Http\Api\ShowAction;
 use App\Actions\Http\Api\StoreAction;
 use App\Actions\Http\Api\UpdateAction;
@@ -66,23 +64,9 @@ class ArtistController extends BaseController
         return new ArtistJsonResource($updated, new Query());
     }
 
-    public function destroy(Artist $artist, DestroyAction $action): ArtistJsonResource
+    public function destroy(Artist $artist, DestroyAction $action): JsonResponse
     {
-        $deleted = $action->destroy($artist);
-
-        return new ArtistJsonResource($deleted, new Query());
-    }
-
-    public function restore(Artist $artist, RestoreAction $action): ArtistJsonResource
-    {
-        $restored = $action->restore($artist);
-
-        return new ArtistJsonResource($restored, new Query());
-    }
-
-    public function forceDelete(Artist $artist, ForceDeleteAction $action): JsonResponse
-    {
-        $message = $action->forceDelete($artist);
+        $message = $action->delete($artist);
 
         return new JsonResponse([
             'message' => $message,

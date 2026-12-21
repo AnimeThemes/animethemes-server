@@ -16,7 +16,6 @@ use App\Models\BaseModel;
 use App\Models\List\External\ExternalEntry;
 use App\Models\List\External\ExternalToken;
 use App\Scout\Elasticsearch\Models\List\ExternalProfileElasticModel;
-use App\Scout\Typesense\Models\List\ExternalProfileTypesenseModel;
 use Database\Factories\List\ExternalProfileFactory;
 use Elastic\ScoutDriverPlus\Searchable;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -28,10 +27,14 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Str;
 use Illuminate\Support\Uri;
+use Laravel\Scout\EngineManager;
+use Laravel\Scout\Engines\Engine;
+use Laravel\Scout\Engines\NullEngine;
 use RuntimeException;
 
 /**
@@ -132,9 +135,15 @@ class ExternalProfile extends BaseModel
         return match ($driver = Config::get('scout.driver')) {
             'collection',
             'elastic' => ExternalProfileElasticModel::toSearchableArray($this),
-            'typesense' => ExternalProfileTypesenseModel::toSearchableArray($this),
             default => throw new RuntimeException("Unsupported {$driver} search driver configured."),
         };
+    }
+
+    public function searchableUsing(): Engine
+    {
+        return Config::get('scout.driver') === 'typesense'
+            ? new NullEngine()
+            : App::make(EngineManager::class)->engine();
     }
 
     /**

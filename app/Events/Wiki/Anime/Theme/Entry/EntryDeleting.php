@@ -12,7 +12,7 @@ use App\Models\Wiki\Video;
 /**
  * @extends BaseEvent<AnimeThemeEntry>
  */
-class EntryForceDeleting extends BaseEvent implements UpdateRelatedIndicesEvent
+class EntryDeleting extends BaseEvent implements UpdateRelatedIndicesEvent
 {
     public function updateRelatedIndices(): void
     {

@@ -4,16 +4,12 @@ declare(strict_types=1);
 
 namespace App\Models\Wiki;
 
-use App\Concerns\Models\SoftDeletes;
 use App\Concerns\Models\Submitable;
 use App\Contracts\Models\HasImages;
 use App\Contracts\Models\HasResources;
 use App\Contracts\Models\HasSynonyms;
-use App\Contracts\Models\SoftDeletable;
 use App\Events\Wiki\Artist\ArtistCreated;
 use App\Events\Wiki\Artist\ArtistDeleted;
-use App\Events\Wiki\Artist\ArtistForceDeleted;
-use App\Events\Wiki\Artist\ArtistRestored;
 use App\Events\Wiki\Artist\ArtistUpdated;
 use App\Http\Resources\Pivot\Wiki\Resource\ArtistMemberJsonResource;
 use App\Models\BaseModel;
@@ -56,13 +52,12 @@ use Staudenmeir\EloquentHasManyDeep\HasRelationships;
  * @method static ArtistFactory factory(...$parameters)
  */
 #[Table(Artist::TABLE, Artist::ATTRIBUTE_ID)]
-class Artist extends BaseModel implements Auditable, HasImages, HasResources, HasSynonyms, SoftDeletable
+class Artist extends BaseModel implements Auditable, HasImages, HasResources, HasSynonyms
 {
     use HasAudits;
     use HasFactory;
     use HasRelationships;
     use Searchable;
-    use SoftDeletes;
     use Submitable;
 
     final public const string TABLE = 'artists';
@@ -96,8 +91,6 @@ class Artist extends BaseModel implements Auditable, HasImages, HasResources, Ha
     protected $dispatchesEvents = [
         'created' => ArtistCreated::class,
         'deleted' => ArtistDeleted::class,
-        'forceDeleted' => ArtistForceDeleted::class,
-        'restored' => ArtistRestored::class,
         'updated' => ArtistUpdated::class,
     ];
 

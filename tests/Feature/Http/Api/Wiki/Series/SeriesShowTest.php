@@ -40,25 +40,6 @@ test('default', function (): void {
     );
 });
 
-test('soft delete', function (): void {
-    $series = Series::factory()->trashed()->createOne();
-
-    $series->unsetRelations();
-
-    $response = get(route('api.series.show', ['series' => $series]));
-
-    $response->assertJson(
-        json_decode(
-            json_encode(
-                new SeriesJsonResource($series, new Query())
-                    ->response()
-                    ->getData()
-            ),
-            true
-        )
-    );
-});
-
 test('allowed include paths', function (): void {
     $schema = new SeriesSchema();
 

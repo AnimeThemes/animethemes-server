@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\Wiki;
 
 use App\Actions\Http\Api\DestroyAction;
-use App\Actions\Http\Api\ForceDeleteAction;
 use App\Actions\Http\Api\IndexAction;
-use App\Actions\Http\Api\RestoreAction;
 use App\Actions\Http\Api\ShowAction;
 use App\Actions\Http\Api\StoreAction;
 use App\Actions\Http\Api\UpdateAction;
@@ -66,23 +64,9 @@ class AnimeController extends BaseController
         return new AnimeJsonResource($updated, new Query());
     }
 
-    public function destroy(Anime $anime, DestroyAction $action): AnimeJsonResource
+    public function destroy(Anime $anime, DestroyAction $action): JsonResponse
     {
-        $deleted = $action->destroy($anime);
-
-        return new AnimeJsonResource($deleted, new Query());
-    }
-
-    public function restore(Anime $anime, RestoreAction $action): AnimeJsonResource
-    {
-        $restored = $action->restore($anime);
-
-        return new AnimeJsonResource($restored, new Query());
-    }
-
-    public function forceDelete(Anime $anime, ForceDeleteAction $action): JsonResponse
-    {
-        $message = $action->forceDelete($anime);
+        $message = $action->delete($anime);
 
         return new JsonResponse([
             'message' => $message,

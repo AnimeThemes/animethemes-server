@@ -4,13 +4,10 @@ declare(strict_types=1);
 
 namespace App\Models\Wiki;
 
-use App\Concerns\Models\SoftDeletes;
-use App\Contracts\Models\SoftDeletable;
 use App\Contracts\Models\Streamable;
 use App\Events\Wiki\Audio\AudioCreated;
 use App\Events\Wiki\Audio\AudioDeleted;
-use App\Events\Wiki\Audio\AudioForceDeleting;
-use App\Events\Wiki\Audio\AudioRestored;
+use App\Events\Wiki\Audio\AudioDeleting;
 use App\Events\Wiki\Audio\AudioUpdated;
 use App\Models\BaseModel;
 use Database\Factories\Wiki\AudioFactory;
@@ -37,11 +34,10 @@ use OwenIt\Auditing\Contracts\Auditable;
  */
 #[Appends([Audio::ATTRIBUTE_LINK])]
 #[Table(Audio::TABLE, Audio::ATTRIBUTE_ID)]
-class Audio extends BaseModel implements Auditable, SoftDeletable, Streamable
+class Audio extends BaseModel implements Auditable, Streamable
 {
     use HasAudits;
     use HasFactory;
-    use SoftDeletes;
 
     final public const string TABLE = 'audios';
 
@@ -65,8 +61,7 @@ class Audio extends BaseModel implements Auditable, SoftDeletable, Streamable
     protected $dispatchesEvents = [
         'created' => AudioCreated::class,
         'deleted' => AudioDeleted::class,
-        'forceDeleting' => AudioForceDeleting::class,
-        'restored' => AudioRestored::class,
+        'deleting' => AudioDeleting::class,
         'updated' => AudioUpdated::class,
     ];
 

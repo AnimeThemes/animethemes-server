@@ -4,25 +4,25 @@ declare(strict_types=1);
 
 namespace App\Models\Wiki;
 
-use App\Concerns\Models\SoftDeletes;
 use App\Contracts\Models\HasSynonyms;
 use App\Contracts\Models\Nameable;
-use App\Contracts\Models\SoftDeletable;
 use App\Enums\Models\Wiki\SynonymType;
 use App\Events\Wiki\Synonym\SynonymCreated;
 use App\Events\Wiki\Synonym\SynonymDeleted;
-use App\Events\Wiki\Synonym\SynonymRestored;
 use App\Events\Wiki\Synonym\SynonymUpdated;
 use App\Models\BaseModel;
 use App\Scout\Elasticsearch\Models\Wiki\SynonymElasticModel;
-use App\Scout\Typesense\Models\Wiki\SynonymTypesenseModel;
 use Database\Factories\Wiki\SynonymFactory;
 use Elastic\ScoutDriverPlus\Searchable;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
+use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Config;
+use Laravel\Scout\EngineManager;
+use Laravel\Scout\Engines\Engine;
+use Laravel\Scout\Engines\NullEngine;
 use OwenIt\Auditing\Auditable as HasAudits;
 use OwenIt\Auditing\Contracts\Auditable;
 use RuntimeException;
@@ -38,12 +38,11 @@ use RuntimeException;
  * @method static SynonymFactory factory(...$parameters)
  */
 #[Table(Synonym::TABLE, Synonym::ATTRIBUTE_ID)]
-class Synonym extends BaseModel implements Auditable, SoftDeletable
+class Synonym extends BaseModel implements Auditable
 {
     use HasAudits;
     use HasFactory;
     use Searchable;
-    use SoftDeletes;
 
     final public const string TABLE = 'synonyms';
 
@@ -77,7 +76,6 @@ class Synonym extends BaseModel implements Auditable, SoftDeletable
     protected $dispatchesEvents = [
         'created' => SynonymCreated::class,
         'deleted' => SynonymDeleted::class,
-        'restored' => SynonymRestored::class,
         'updated' => SynonymUpdated::class,
     ];
 
@@ -104,9 +102,15 @@ class Synonym extends BaseModel implements Auditable, SoftDeletable
         return match ($driver = Config::get('scout.driver')) {
             'collection',
             'elastic' => SynonymElasticModel::toSearchableArray($this),
-            'typesense' => SynonymTypesenseModel::toSearchableArray($this),
             default => throw new RuntimeException("Unsupported {$driver} search driver configured."),
         };
+    }
+
+    public function searchableUsing(): Engine
+    {
+        return Config::get('scout.driver') === 'typesense'
+            ? new NullEngine()
+            : App::make(EngineManager::class)->engine();
     }
 
     public function getName(): string

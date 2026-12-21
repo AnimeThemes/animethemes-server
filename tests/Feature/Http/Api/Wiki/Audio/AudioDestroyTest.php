@@ -29,18 +29,6 @@ test('forbidden', function (): void {
     $response->assertForbidden();
 });
 
-test('trashed', function (): void {
-    $audio = Audio::factory()->trashed()->createOne();
-
-    $user = User::factory()->withPermissions(CrudPermission::DELETE->format(Audio::class))->createOne();
-
-    Sanctum::actingAs($user);
-
-    $response = delete(route('api.audio.destroy', ['audio' => $audio]));
-
-    $response->assertNotFound();
-});
-
 test('deleted', function (): void {
     $audio = Audio::factory()->createOne();
 
@@ -51,5 +39,5 @@ test('deleted', function (): void {
     $response = delete(route('api.audio.destroy', ['audio' => $audio]));
 
     $response->assertOk();
-    $this->assertSoftDeleted($audio);
+    $this->assertModelMissing($audio);
 });

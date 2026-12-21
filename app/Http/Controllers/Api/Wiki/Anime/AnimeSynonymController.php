@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\Wiki\Anime;
 
 use App\Actions\Http\Api\DestroyAction;
-use App\Actions\Http\Api\ForceDeleteAction;
 use App\Actions\Http\Api\IndexAction;
-use App\Actions\Http\Api\RestoreAction;
 use App\Actions\Http\Api\ShowAction;
 use App\Actions\Http\Api\StoreAction;
 use App\Actions\Http\Api\UpdateAction;
@@ -66,23 +64,9 @@ class AnimeSynonymController extends BaseController
         return new AnimeSynonymJsonResource($updated, new Query());
     }
 
-    public function destroy(AnimeSynonym $animesynonym, DestroyAction $action): AnimeSynonymJsonResource
+    public function destroy(AnimeSynonym $animesynonym, DestroyAction $action): JsonResponse
     {
-        $deleted = $action->destroy($animesynonym);
-
-        return new AnimeSynonymJsonResource($deleted, new Query());
-    }
-
-    public function restore(AnimeSynonym $animesynonym, RestoreAction $action): AnimeSynonymJsonResource
-    {
-        $restored = $action->restore($animesynonym);
-
-        return new AnimeSynonymJsonResource($restored, new Query());
-    }
-
-    public function forceDelete(AnimeSynonym $animesynonym, ForceDeleteAction $action): JsonResponse
-    {
-        $message = $action->forceDelete($animesynonym);
+        $message = $action->delete($animesynonym);
 
         return new JsonResponse([
             'message' => $message,

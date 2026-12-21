@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\Wiki\Anime;
 
 use App\Actions\Http\Api\DestroyAction;
-use App\Actions\Http\Api\ForceDeleteAction;
 use App\Actions\Http\Api\IndexAction;
-use App\Actions\Http\Api\RestoreAction;
 use App\Actions\Http\Api\ShowAction;
 use App\Actions\Http\Api\StoreAction;
 use App\Actions\Http\Api\UpdateAction;
@@ -66,23 +64,9 @@ class ThemeController extends BaseController
         return new ThemeJsonResource($updated, new Query());
     }
 
-    public function destroy(AnimeTheme $animetheme, DestroyAction $action): ThemeJsonResource
+    public function destroy(AnimeTheme $animetheme, DestroyAction $action): JsonResponse
     {
-        $deleted = $action->destroy($animetheme);
-
-        return new ThemeJsonResource($deleted, new Query());
-    }
-
-    public function restore(AnimeTheme $animetheme, RestoreAction $action): ThemeJsonResource
-    {
-        $restored = $action->restore($animetheme);
-
-        return new ThemeJsonResource($restored, new Query());
-    }
-
-    public function forceDelete(AnimeTheme $animetheme, ForceDeleteAction $action): JsonResponse
-    {
-        $message = $action->forceDelete($animetheme);
+        $message = $action->delete($animetheme);
 
         return new JsonResponse([
             'message' => $message,

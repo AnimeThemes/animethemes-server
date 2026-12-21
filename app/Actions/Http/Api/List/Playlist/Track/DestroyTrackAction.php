@@ -39,7 +39,7 @@ class DestroyTrackAction
 
                 $destroyAction = new DestroyAction();
 
-                $destroyAction->forceDelete($track);
+                $destroyAction->delete($track);
 
                 DB::commit();
 

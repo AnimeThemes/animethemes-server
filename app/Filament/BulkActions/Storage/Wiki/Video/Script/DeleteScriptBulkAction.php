@@ -23,7 +23,7 @@ class DeleteScriptBulkAction extends DeleteBulkAction
 
         $this->label(__('filament.actions.video_script.delete.name'));
 
-        $this->visible(Gate::allows('forceDeleteAny', VideoScript::class));
+        $this->visible(Gate::allows('deleteAny', VideoScript::class));
     }
 
     /**

@@ -5,7 +5,6 @@ declare(strict_types=1);
 use App\Constants\FeatureConstants;
 use App\Events\Wiki\Artist\ArtistCreated;
 use App\Events\Wiki\Artist\ArtistDeleted;
-use App\Events\Wiki\Artist\ArtistRestored;
 use App\Events\Wiki\Artist\ArtistUpdated;
 use App\Jobs\SendDiscordNotificationJob;
 use App\Models\Wiki\Artist;
@@ -31,18 +30,6 @@ test('artist deleted sends discord notification', function (): void {
     Event::fakeExcept(ArtistDeleted::class);
 
     $artist->delete();
-
-    Bus::assertDispatched(SendDiscordNotificationJob::class);
-});
-
-test('artist restored sends discord notification', function (): void {
-    $artist = Artist::factory()->createOne();
-
-    Feature::activate(FeatureConstants::ALLOW_DISCORD_NOTIFICATIONS);
-    Bus::fake(SendDiscordNotificationJob::class);
-    Event::fakeExcept(ArtistRestored::class);
-
-    $artist->restore();
 
     Bus::assertDispatched(SendDiscordNotificationJob::class);
 });

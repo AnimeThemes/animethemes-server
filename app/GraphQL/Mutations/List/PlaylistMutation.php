@@ -73,7 +73,7 @@ class PlaylistMutation
 
         $playlist = Playlist::query()->firstWhere(Playlist::ATTRIBUTE_HASHID, Arr::pull($args, 'id'));
 
-        $message = new DestroyAction()->forceDelete($playlist);
+        $message = new DestroyAction()->delete($playlist);
 
         return [
             'message' => $message,

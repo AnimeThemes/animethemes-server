@@ -23,7 +23,7 @@ class DeleteAudioBulkAction extends DeleteBulkAction
 
         $this->label(__('filament.actions.audio.delete.name'));
 
-        $this->visible(Gate::allows('forceDeleteAny', Audio::class));
+        $this->visible(Gate::allows('deleteAny', Audio::class));
     }
 
     /**

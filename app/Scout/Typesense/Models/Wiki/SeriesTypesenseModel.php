@@ -14,14 +14,17 @@ class SeriesTypesenseModel
      */
     public static function toSearchableArray(Series $series): array
     {
+        $series->loadMissing(Series::RELATION_ANIME_SYNONYMS);
+
+        $anime = $series->anime->map(fn (Anime $anime): array => AnimeTypesenseModel::toSearchableArray($anime));
+
         return [
             'id' => (string) $series->getKey(),
-            'name' => $series->name,
-            'created_at' => $series->created_at?->timestamp,
-            'updated_at' => $series->updated_at?->timestamp,
-            'anime' => $series->anime->map(
-                fn (Anime $anime): array => $anime->toSearchableArray()
-            )->all(),
+            'title' => $series->name,
+            'anime_title_english' => $anime->pluck('title_english')->filter(fn (?string $title): bool => $title !== null)->implode("\n"),
+            'anime_title_native' => $anime->pluck('title_native')->filter(fn (?string $title): bool => $title !== null)->implode("\n"),
+            'anime_synonyms' => $anime->pluck('synonyms')->implode("\n"),
+            'created_at' => $series->created_at->timestamp,
         ];
     }
 }

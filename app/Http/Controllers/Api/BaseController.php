@@ -17,8 +17,6 @@ abstract class BaseController extends Controller implements InteractsWithSchema
     {
         $this->authorizeResource($model, $parameter);
         $this->middleware(Authenticate::using('sanctum'))->except(['index', 'show']);
-        $this->middleware(Authorize::using('restore', $parameter))->only('restore');
-        $this->middleware(Authorize::using('forceDelete', $parameter))->only('forceDelete');
     }
 
     /**

@@ -4,13 +4,10 @@ declare(strict_types=1);
 
 namespace App\Models\Wiki;
 
-use App\Concerns\Models\SoftDeletes;
 use App\Contracts\Models\HasResources;
-use App\Contracts\Models\SoftDeletable;
 use App\Events\Wiki\Song\SongCreated;
 use App\Events\Wiki\Song\SongDeleted;
-use App\Events\Wiki\Song\SongForceDeleting;
-use App\Events\Wiki\Song\SongRestored;
+use App\Events\Wiki\Song\SongDeleting;
 use App\Events\Wiki\Song\SongUpdated;
 use App\Models\BaseModel;
 use App\Models\Wiki\Anime\AnimeTheme;
@@ -44,12 +41,11 @@ use RuntimeException;
  * @method static SongFactory factory(...$parameters)
  */
 #[Table(Song::TABLE, Song::ATTRIBUTE_ID)]
-class Song extends BaseModel implements Auditable, HasResources, SoftDeletable
+class Song extends BaseModel implements Auditable, HasResources
 {
     use HasAudits;
     use HasFactory;
     use Searchable;
-    use SoftDeletes;
 
     final public const string TABLE = 'songs';
 
@@ -77,8 +73,7 @@ class Song extends BaseModel implements Auditable, HasResources, SoftDeletable
     protected $dispatchesEvents = [
         'created' => SongCreated::class,
         'deleted' => SongDeleted::class,
-        'forceDeleting' => SongForceDeleting::class,
-        'restored' => SongRestored::class,
+        'deleting' => SongDeleting::class,
         'updated' => SongUpdated::class,
     ];
 

@@ -56,106 +56,6 @@ use Illuminate\Support\Str;
 |
 */
 
-if (! function_exists('apiResource')) {
-    /**
-     * API resource route registration with soft-delete routes.
-     */
-    function apiResource(string $name, string $controller): void
-    {
-        Route::apiResource($name, $controller)
-            ->only(['index', 'show'])
-            ->withTrashed();
-
-        Route::apiResource($name, $controller)
-            ->except(['index', 'show']);
-
-        Route::patch(apiResourceUri('restore', $name), [$controller, 'restore'])
-            ->name("$name.restore")
-            ->withTrashed();
-
-        Route::delete(apiResourceUri('forceDelete', $name), [$controller, 'forceDelete'])
-            ->name("$name.forceDelete")
-            ->withTrashed();
-    }
-}
-
-if (! function_exists('apiResourceWhere')) {
-    /**
-     * API resource route registration with soft-delete routes & custom constraints.
-     */
-    function apiResourceWhere(string $name, string $controller, mixed $wheres): void
-    {
-        Route::apiResource($name, $controller)
-            ->where($wheres)
-            ->only(['index', 'show'])
-            ->withTrashed();
-
-        Route::apiResource($name, $controller)
-            ->where($wheres)
-            ->except(['index', 'show']);
-
-        Route::patch(apiResourceUri('restore', $name), [$controller, 'restore'])
-            ->name("$name.restore")
-            ->where($wheres)
-            ->withTrashed();
-
-        Route::delete(apiResourceUri('forceDelete', $name), [$controller, 'forceDelete'])
-            ->name("$name.forceDelete")
-            ->where($wheres)
-            ->withTrashed();
-    }
-}
-
-if (! function_exists('apiScopedResource')) {
-    /**
-     * API scoped resource route registration with soft-delete routes.
-     */
-    function apiScopedResource(string $name, string $controller): void
-    {
-        Route::apiResource($name, $controller)
-            ->scoped()
-            ->only(['index', 'show'])
-            ->withTrashed();
-
-        Route::apiResource($name, $controller)
-            ->scoped()
-            ->except(['index', 'show']);
-
-        Route::patch(apiResourceUri('restore', $name), [$controller, 'restore'])
-            ->name("$name.restore")
-            ->scopeBindings()
-            ->withTrashed();
-
-        Route::delete(apiResourceUri('forceDelete', $name), [$controller, 'forceDelete'])
-            ->name("$name.forceDelete")
-            ->scopeBindings()
-            ->withTrashed();
-    }
-}
-
-if (! function_exists('apiResourceUri')) {
-    /**
-     * Uri for ability.
-     * Note: Route model binding is not resolved correctly for "ability/$name/{$name}" so we need a string builder.
-     */
-    function apiResourceUri(string $ability, string $name): string
-    {
-        $uri = Str::of($ability);
-
-        $nameParts = Str::of($name)->explode('.');
-
-        foreach ($nameParts as $namePart) {
-            $uri = $uri->append('/')
-                ->append($namePart)
-                ->append('/{')
-                ->append($namePart)
-                ->append('}');
-        }
-
-        return $uri->__toString();
-    }
-}
-
 if (! function_exists('apiPivotResource')) {
     /**
      * API pivot resource route registration.
@@ -216,7 +116,7 @@ Route::match(['put', 'patch'], '/me/notification/{notification}/unread', [MyNoti
 Route::get('/me/playlist', [MyPlaylistController::class, 'index'])->name('me.playlist.index');
 
 // Document Routes
-apiResourceWhere('page', PageController::class, ['page' => '[\pL\pM\pN\/_-]+']);
+Route::apiResource('page', PageController::class)->where(['page' => '[\pL\pM\pN\/_-]+']);
 
 // List Routes
 // External Routes
@@ -248,31 +148,31 @@ apiPivotResource('animethemeentryvideo', 'animethemeentry', 'video', AnimeThemeE
 apiEditablePivotResource('artistmember', 'artist', 'member', ArtistMemberController::class);
 
 // Wiki Routes
-apiResource('anime', AnimeController::class);
-apiResource('artist', ArtistController::class);
-apiResource('audio', AudioController::class);
-apiResource('group', GroupController::class);
-apiResource('image', ImageController::class);
-apiResource('performance', PerformanceController::class);
-apiResource('resource', ExternalResourceController::class);
+Route::apiResource('anime', AnimeController::class);
+Route::apiResource('artist', ArtistController::class);
+Route::apiResource('audio', AudioController::class);
+Route::apiResource('group', GroupController::class);
+Route::apiResource('image', ImageController::class);
+Route::apiResource('performance', PerformanceController::class);
+Route::apiResource('resource', ExternalResourceController::class);
 Route::get('search', [SearchController::class, 'show'])->name('search.show');
-apiResource('series', SeriesController::class);
-apiResource('song', SongController::class);
-apiResource('studio', StudioController::class);
-apiResource('synonym', SynonymController::class);
-apiResource('video', VideoController::class);
+Route::apiResource('series', SeriesController::class);
+Route::apiResource('song', SongController::class);
+Route::apiResource('studio', StudioController::class);
+Route::apiResource('synonym', SynonymController::class);
+Route::apiResource('video', VideoController::class);
 
 // Anime Routes
-apiResource('animesynonym', AnimeSynonymController::class);
-apiResource('animetheme', ThemeController::class);
+Route::apiResource('animesynonym', AnimeSynonymController::class);
+Route::apiResource('animetheme', ThemeController::class);
 Route::get('animeyear', [YearController::class, 'index'])->name('animeyear.index');
 Route::get('animeyear/{year}', [YearController::class, 'show'])->name('animeyear.show');
 
 // Anime Theme Routes
-apiResource('animethemeentry', EntryController::class);
+Route::apiResource('animethemeentry', EntryController::class);
 
 // Video Routes
-apiResource('videoscript', ScriptController::class);
+Route::apiResource('videoscript', ScriptController::class);
 
 Route::fallback(function (): void {
     abort(404);

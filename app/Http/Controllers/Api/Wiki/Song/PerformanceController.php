@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\Wiki\Song;
 
 use App\Actions\Http\Api\DestroyAction;
-use App\Actions\Http\Api\ForceDeleteAction;
 use App\Actions\Http\Api\IndexAction;
-use App\Actions\Http\Api\RestoreAction;
 use App\Actions\Http\Api\ShowAction;
 use App\Actions\Http\Api\StoreAction;
 use App\Actions\Http\Api\UpdateAction;
@@ -66,23 +64,9 @@ class PerformanceController extends BaseController
         return new PerformanceJsonResource($updated, new Query());
     }
 
-    public function destroy(Performance $performance, DestroyAction $action): PerformanceJsonResource
+    public function destroy(Performance $performance, DestroyAction $action): JsonResponse
     {
-        $deleted = $action->destroy($performance);
-
-        return new PerformanceJsonResource($deleted, new Query());
-    }
-
-    public function restore(Performance $performance, RestoreAction $action): PerformanceJsonResource
-    {
-        $restored = $action->restore($performance);
-
-        return new PerformanceJsonResource($restored, new Query());
-    }
-
-    public function forceDelete(Performance $performance, ForceDeleteAction $action): JsonResponse
-    {
-        $message = $action->forceDelete($performance);
+        $message = $action->delete($performance);
 
         return new JsonResponse([
             'message' => $message,

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 use App\Events\Wiki\ExternalResource\ExternalResourceCreated;
 use App\Events\Wiki\ExternalResource\ExternalResourceDeleted;
-use App\Events\Wiki\ExternalResource\ExternalResourceRestored;
 use App\Events\Wiki\ExternalResource\ExternalResourceUpdated;
 use App\Models\Wiki\ExternalResource;
 use Illuminate\Support\Arr;
@@ -22,22 +21,6 @@ test('external resource deleted event dispatched', function (): void {
     $resource->delete();
 
     Event::assertDispatched(ExternalResourceDeleted::class);
-});
-
-test('external resource restored event dispatched', function (): void {
-    $resource = ExternalResource::factory()->createOne();
-
-    $resource->restore();
-
-    Event::assertDispatched(ExternalResourceRestored::class);
-});
-
-test('external resource restores quietly', function (): void {
-    $resource = ExternalResource::factory()->createOne();
-
-    $resource->restore();
-
-    Event::assertNotDispatched(ExternalResourceUpdated::class);
 });
 
 test('external resource updated event dispatched', function (): void {

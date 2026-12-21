@@ -3,14 +3,11 @@
 declare(strict_types=1);
 
 use App\Concerns\Actions\Http\Api\SortsModels;
-use App\Constants\ModelConstants;
 use App\Contracts\Http\Api\Field\SortableField;
-use App\Enums\Http\Api\Filter\TrashedStatus;
 use App\Enums\Http\Api\Sort\Direction;
 use App\Enums\Models\Wiki\AnimeMediaFormat;
 use App\Enums\Models\Wiki\AnimeSeason;
 use App\Enums\Models\Wiki\ThemeType;
-use App\Http\Api\Criteria\Filter\TrashedCriteria;
 use App\Http\Api\Criteria\Paging\Criteria;
 use App\Http\Api\Criteria\Paging\OffsetCriteria;
 use App\Http\Api\Field\Field;
@@ -251,163 +248,6 @@ test('updated at filter', function (): void {
     });
 
     $entry = AnimeThemeEntry::query()->where(BaseModel::ATTRIBUTE_UPDATED_AT, $updatedFilter)->get();
-
-    $response = get(route('api.animethemeentry.index', $parameters));
-
-    $response->assertJson(
-        json_decode(
-            json_encode(
-                new EntryCollection($entry, new Query($parameters))
-                    ->response()
-                    ->getData()
-            ),
-            true
-        )
-    );
-});
-
-test('without trashed filter', function (): void {
-    $parameters = [
-        FilterParser::param() => [
-            TrashedCriteria::PARAM_VALUE => TrashedStatus::WITHOUT->value,
-        ],
-        PagingParser::param() => [
-            OffsetCriteria::SIZE_PARAM => Criteria::MAX_RESULTS,
-        ],
-    ];
-
-    AnimeThemeEntry::factory()
-        ->for(AnimeTheme::factory()->for(Anime::factory()))
-        ->count(fake()->randomDigitNotNull())
-        ->create();
-
-    AnimeThemeEntry::factory()
-        ->trashed()
-        ->for(AnimeTheme::factory()->for(Anime::factory()))
-        ->count(fake()->randomDigitNotNull())
-        ->create();
-
-    $entry = AnimeThemeEntry::withoutTrashed()->get();
-
-    $response = get(route('api.animethemeentry.index', $parameters));
-
-    $response->assertJson(
-        json_decode(
-            json_encode(
-                new EntryCollection($entry, new Query($parameters))
-                    ->response()
-                    ->getData()
-            ),
-            true
-        )
-    );
-});
-
-test('with trashed filter', function (): void {
-    $parameters = [
-        FilterParser::param() => [
-            TrashedCriteria::PARAM_VALUE => TrashedStatus::WITH->value,
-        ],
-        PagingParser::param() => [
-            OffsetCriteria::SIZE_PARAM => Criteria::MAX_RESULTS,
-        ],
-    ];
-
-    AnimeThemeEntry::factory()
-        ->for(AnimeTheme::factory()->for(Anime::factory()))
-        ->count(fake()->randomDigitNotNull())
-        ->create();
-
-    AnimeThemeEntry::factory()
-        ->trashed()
-        ->for(AnimeTheme::factory()->for(Anime::factory()))
-        ->count(fake()->randomDigitNotNull())
-        ->create();
-
-    $entry = AnimeThemeEntry::withTrashed()->get();
-
-    $response = get(route('api.animethemeentry.index', $parameters));
-
-    $response->assertJson(
-        json_decode(
-            json_encode(
-                new EntryCollection($entry, new Query($parameters))
-                    ->response()
-                    ->getData()
-            ),
-            true
-        )
-    );
-});
-
-test('only trashed filter', function (): void {
-    $parameters = [
-        FilterParser::param() => [
-            TrashedCriteria::PARAM_VALUE => TrashedStatus::ONLY->value,
-        ],
-        PagingParser::param() => [
-            OffsetCriteria::SIZE_PARAM => Criteria::MAX_RESULTS,
-        ],
-    ];
-
-    AnimeThemeEntry::factory()
-        ->for(AnimeTheme::factory()->for(Anime::factory()))
-        ->count(fake()->randomDigitNotNull())
-        ->create();
-
-    AnimeThemeEntry::factory()
-        ->trashed()
-        ->for(AnimeTheme::factory()->for(Anime::factory()))
-        ->count(fake()->randomDigitNotNull())
-        ->create();
-
-    $entry = AnimeThemeEntry::onlyTrashed()->get();
-
-    $response = get(route('api.animethemeentry.index', $parameters));
-
-    $response->assertJson(
-        json_decode(
-            json_encode(
-                new EntryCollection($entry, new Query($parameters))
-                    ->response()
-                    ->getData()
-            ),
-            true
-        )
-    );
-});
-
-test('deleted at filter', function (): void {
-    $deletedFilter = fake()->date();
-    $excludedDate = fake()->date();
-
-    $parameters = [
-        FilterParser::param() => [
-            ModelConstants::ATTRIBUTE_DELETED_AT => $deletedFilter,
-            TrashedCriteria::PARAM_VALUE => TrashedStatus::WITH->value,
-        ],
-        PagingParser::param() => [
-            OffsetCriteria::SIZE_PARAM => Criteria::MAX_RESULTS,
-        ],
-    ];
-
-    Date::withTestNow($deletedFilter, function (): void {
-        AnimeThemeEntry::factory()
-            ->trashed()
-            ->for(AnimeTheme::factory()->for(Anime::factory()))
-            ->count(fake()->randomDigitNotNull())
-            ->create();
-    });
-
-    Date::withTestNow($excludedDate, function (): void {
-        AnimeThemeEntry::factory()
-            ->trashed()
-            ->for(AnimeTheme::factory()->for(Anime::factory()))
-            ->count(fake()->randomDigitNotNull())
-            ->create();
-    });
-
-    $entry = AnimeThemeEntry::withTrashed()->where(ModelConstants::ATTRIBUTE_DELETED_AT, $deletedFilter)->get();
 
     $response = get(route('api.animethemeentry.index', $parameters));
 

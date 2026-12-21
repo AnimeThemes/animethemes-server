@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Policies;
 
 use App\Enums\Auth\CrudPermission;
-use App\Enums\Auth\ExtendedCrudPermission;
 use App\Enums\Auth\SpecialPermission;
 use App\Models\Auth\User;
 use Filament\Facades\Filament;
@@ -108,34 +107,6 @@ abstract class BasePolicy
     public function deleteAny(User $user): Response
     {
         return $user->can(CrudPermission::DELETE->format(static::getModel()))
-            ? Response::allow()
-            : Response::deny();
-    }
-
-    public function forceDelete(User $user, Model $model): Response
-    {
-        return $user->can(ExtendedCrudPermission::FORCE_DELETE->format(static::getModel()))
-            ? Response::allow()
-            : Response::deny();
-    }
-
-    public function forceDeleteAny(User $user): Response
-    {
-        return $user->can(ExtendedCrudPermission::FORCE_DELETE->format(static::getModel()))
-            ? Response::allow()
-            : Response::deny();
-    }
-
-    public function restore(User $user, Model $model): Response
-    {
-        return $user->can(ExtendedCrudPermission::RESTORE->format(static::getModel()))
-            ? Response::allow()
-            : Response::deny();
-    }
-
-    public function restoreAny(User $user): Response
-    {
-        return $user->can(ExtendedCrudPermission::RESTORE->format(static::getModel()))
             ? Response::allow()
             : Response::deny();
     }

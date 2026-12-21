@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use App\Constants\Config\AudioConstants;
-use App\Events\Wiki\Audio\AudioForceDeleting;
+use App\Events\Wiki\Audio\AudioDeleting;
 use App\Models\Wiki\Audio;
 use App\Models\Wiki\Video;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -54,7 +54,7 @@ test('audio storage deletion', function (): void {
 });
 
 test('audio storage force deletion', function (): void {
-    Event::fakeExcept(AudioForceDeleting::class);
+    Event::fakeExcept(AudioDeleting::class);
 
     $fs = Storage::fake(Config::get(AudioConstants::DEFAULT_DISK_QUALIFIED));
     $file = File::fake()->create(fake()->word().'.ogg', fake()->randomDigitNotNull());
@@ -64,7 +64,7 @@ test('audio storage force deletion', function (): void {
         Audio::ATTRIBUTE_PATH => $fsFile,
     ]);
 
-    $audio->forceDelete();
+    $audio->delete();
 
     $this->assertFalse($fs->exists($audio->path));
 });

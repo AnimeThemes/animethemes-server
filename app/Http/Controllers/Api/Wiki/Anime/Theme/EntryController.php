@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\Wiki\Anime\Theme;
 
 use App\Actions\Http\Api\DestroyAction;
-use App\Actions\Http\Api\ForceDeleteAction;
 use App\Actions\Http\Api\IndexAction;
-use App\Actions\Http\Api\RestoreAction;
 use App\Actions\Http\Api\ShowAction;
 use App\Actions\Http\Api\StoreAction;
 use App\Actions\Http\Api\UpdateAction;
@@ -66,23 +64,9 @@ class EntryController extends BaseController
         return new EntryJsonResource($updated, new Query());
     }
 
-    public function destroy(AnimeThemeEntry $animethemeentry, DestroyAction $action): EntryJsonResource
+    public function destroy(AnimeThemeEntry $animethemeentry, DestroyAction $action): JsonResponse
     {
-        $deleted = $action->destroy($animethemeentry);
-
-        return new EntryJsonResource($deleted, new Query());
-    }
-
-    public function restore(AnimeThemeEntry $animethemeentry, RestoreAction $action): EntryJsonResource
-    {
-        $restored = $action->restore($animethemeentry);
-
-        return new EntryJsonResource($restored, new Query());
-    }
-
-    public function forceDelete(AnimeThemeEntry $animethemeentry, ForceDeleteAction $action): JsonResponse
-    {
-        $message = $action->forceDelete($animethemeentry);
+        $message = $action->delete($animethemeentry);
 
         return new JsonResponse([
             'message' => $message,

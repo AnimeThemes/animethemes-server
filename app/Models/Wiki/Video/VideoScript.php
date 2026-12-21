@@ -4,13 +4,10 @@ declare(strict_types=1);
 
 namespace App\Models\Wiki\Video;
 
-use App\Concerns\Models\SoftDeletes;
 use App\Contracts\Http\Api\InteractsWithSchema;
-use App\Contracts\Models\SoftDeletable;
 use App\Events\Wiki\Video\Script\VideoScriptCreated;
 use App\Events\Wiki\Video\Script\VideoScriptDeleted;
-use App\Events\Wiki\Video\Script\VideoScriptForceDeleting;
-use App\Events\Wiki\Video\Script\VideoScriptRestored;
+use App\Events\Wiki\Video\Script\VideoScriptDeleting;
 use App\Events\Wiki\Video\Script\VideoScriptUpdated;
 use App\Http\Api\Schema\Wiki\Video\ScriptSchema;
 use App\Models\BaseModel;
@@ -35,11 +32,10 @@ use OwenIt\Auditing\Contracts\Auditable;
  */
 #[Appends([VideoScript::ATTRIBUTE_LINK])]
 #[Table(VideoScript::TABLE, VideoScript::ATTRIBUTE_ID)]
-class VideoScript extends BaseModel implements Auditable, InteractsWithSchema, SoftDeletable
+class VideoScript extends BaseModel implements Auditable, InteractsWithSchema
 {
     use HasAudits;
     use HasFactory;
-    use SoftDeletes;
 
     final public const string TABLE = 'video_scripts';
 
@@ -60,8 +56,7 @@ class VideoScript extends BaseModel implements Auditable, InteractsWithSchema, S
     protected $dispatchesEvents = [
         'created' => VideoScriptCreated::class,
         'deleted' => VideoScriptDeleted::class,
-        'forceDeleting' => VideoScriptForceDeleting::class,
-        'restored' => VideoScriptRestored::class,
+        'deleting' => VideoScriptDeleting::class,
         'updated' => VideoScriptUpdated::class,
     ];
 

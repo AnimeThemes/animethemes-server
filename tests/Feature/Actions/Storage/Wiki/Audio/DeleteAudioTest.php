@@ -91,5 +91,5 @@ test('audio deleted', function (): void {
 
     $action->then($result);
 
-    $this->assertSoftDeleted($audio);
+    $this->assertModelMissing($audio);
 });

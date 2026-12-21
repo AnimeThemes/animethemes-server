@@ -11,7 +11,6 @@ use App\Http\Api\Filter\Filter;
 use App\Http\Api\Include\AllowedInclude;
 use App\Http\Api\Sort\Sort;
 use App\Scout\Elasticsearch\Api\Field\Base\CreatedAtField;
-use App\Scout\Elasticsearch\Api\Field\Base\DeletedAtField;
 use App\Scout\Elasticsearch\Api\Field\Base\UpdatedAtField;
 use App\Scout\Elasticsearch\Api\Field\Field;
 use Illuminate\Database\Eloquent\Model;
@@ -28,7 +27,6 @@ abstract class Schema implements SchemaInterface
         return [
             new CreatedAtField($this),
             new UpdatedAtField($this),
-            new DeletedAtField($this),
         ];
     }
 

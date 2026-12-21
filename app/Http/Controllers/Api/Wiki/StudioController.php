@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\Wiki;
 
 use App\Actions\Http\Api\DestroyAction;
-use App\Actions\Http\Api\ForceDeleteAction;
 use App\Actions\Http\Api\IndexAction;
-use App\Actions\Http\Api\RestoreAction;
 use App\Actions\Http\Api\ShowAction;
 use App\Actions\Http\Api\StoreAction;
 use App\Actions\Http\Api\UpdateAction;
@@ -66,23 +64,9 @@ class StudioController extends BaseController
         return new StudioJsonResource($updated, new Query());
     }
 
-    public function destroy(Studio $studio, DestroyAction $action): StudioJsonResource
+    public function destroy(Studio $studio, DestroyAction $action): JsonResponse
     {
-        $deleted = $action->destroy($studio);
-
-        return new StudioJsonResource($deleted, new Query());
-    }
-
-    public function restore(Studio $studio, RestoreAction $action): StudioJsonResource
-    {
-        $restored = $action->restore($studio);
-
-        return new StudioJsonResource($restored, new Query());
-    }
-
-    public function forceDelete(Studio $studio, ForceDeleteAction $action): JsonResponse
-    {
-        $message = $action->forceDelete($studio);
+        $message = $action->delete($studio);
 
         return new JsonResponse([
             'message' => $message,

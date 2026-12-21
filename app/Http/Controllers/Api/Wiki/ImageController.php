@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\Wiki;
 
 use App\Actions\Http\Api\DestroyAction;
-use App\Actions\Http\Api\ForceDeleteAction;
 use App\Actions\Http\Api\IndexAction;
-use App\Actions\Http\Api\RestoreAction;
 use App\Actions\Http\Api\ShowAction;
 use App\Actions\Http\Api\UpdateAction;
 use App\Actions\Http\Api\Wiki\Image\StoreImageAction;
@@ -61,23 +59,9 @@ class ImageController extends BaseController
         return new ImageJsonResource($updated, new Query());
     }
 
-    public function destroy(Image $image, DestroyAction $action): ImageJsonResource
+    public function destroy(Image $image, DestroyAction $action): JsonResponse
     {
-        $deleted = $action->destroy($image);
-
-        return new ImageJsonResource($deleted, new Query());
-    }
-
-    public function restore(Image $image, RestoreAction $action): ImageJsonResource
-    {
-        $restored = $action->restore($image);
-
-        return new ImageJsonResource($restored, new Query());
-    }
-
-    public function forceDelete(Image $image, ForceDeleteAction $action): JsonResponse
-    {
-        $message = $action->forceDelete($image);
+        $message = $action->delete($image);
 
         return new JsonResponse([
             'message' => $message,

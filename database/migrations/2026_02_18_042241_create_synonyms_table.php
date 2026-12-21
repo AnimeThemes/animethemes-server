@@ -21,7 +21,6 @@ return new class extends Migration
                 $table->integer('type');
                 $table->timestamp('created_at', 6)->useCurrent();
                 $table->timestamp('updated_at', 6)->useCurrent();
-                $table->softDeletes(precision: 6);
             });
         }
     }

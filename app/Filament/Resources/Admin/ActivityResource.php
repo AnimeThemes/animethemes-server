@@ -232,11 +232,6 @@ class ActivityResource extends BaseResource
         return false;
     }
 
-    public static function canForceDelete(Model $record): bool
-    {
-        return false;
-    }
-
     public static function canAccess(): bool
     {
         /** @var User $user */

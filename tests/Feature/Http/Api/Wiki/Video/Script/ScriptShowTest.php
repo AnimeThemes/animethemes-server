@@ -39,23 +39,6 @@ test('default', function (): void {
     );
 });
 
-test('soft delete', function (): void {
-    $script = VideoScript::factory()->trashed()->createOne();
-
-    $response = get(route('api.videoscript.show', ['videoscript' => $script]));
-
-    $response->assertJson(
-        json_decode(
-            json_encode(
-                new ScriptJsonResource($script, new Query())
-                    ->response()
-                    ->getData()
-            ),
-            true
-        )
-    );
-});
-
 test('allowed include paths', function (): void {
     $schema = new ScriptSchema();
 

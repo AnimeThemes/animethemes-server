@@ -91,5 +91,5 @@ test('video deleted', function (): void {
 
     $action->then($result);
 
-    $this->assertSoftDeleted($video);
+    $this->assertModelMissing($video);
 });

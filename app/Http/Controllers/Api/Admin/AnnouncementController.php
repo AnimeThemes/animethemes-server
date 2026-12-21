@@ -64,7 +64,7 @@ class AnnouncementController extends BaseController
 
     public function destroy(Announcement $announcement, DestroyAction $action): JsonResponse
     {
-        $message = $action->forceDelete($announcement);
+        $message = $action->delete($announcement);
 
         return new JsonResponse([
             'message' => $message,

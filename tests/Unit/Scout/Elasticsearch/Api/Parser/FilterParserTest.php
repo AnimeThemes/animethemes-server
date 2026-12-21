@@ -7,7 +7,6 @@ use App\Enums\Http\Api\Filter\ComparisonOperator;
 use App\Http\Api\Criteria\Filter\Expression;
 use App\Http\Api\Criteria\Filter\HasCriteria;
 use App\Http\Api\Criteria\Filter\Predicate;
-use App\Http\Api\Criteria\Filter\TrashedCriteria;
 use App\Http\Api\Criteria\Filter\WhereCriteria as BaseWhereCriteria;
 use App\Http\Api\Criteria\Filter\WhereInCriteria as BaseWhereInCriteria;
 use App\Http\Api\Scope\GlobalScope;
@@ -62,22 +61,6 @@ test('has criteria', function (): void {
         Arr::random(BinaryLogicalOperator::cases()),
         new GlobalScope(),
         fake()->randomDigitNotNull()
-    );
-
-    $this->assertNull(FilterParser::parse($criteria));
-});
-
-test('trashed criteria', function (): void {
-    $expression = new Expression(fake()->word());
-
-    $comparisonOperator = Arr::random(ComparisonOperator::cases());
-
-    $predicate = new Predicate(fake()->word(), $comparisonOperator, $expression);
-
-    $criteria = new TrashedCriteria(
-        $predicate,
-        Arr::random(BinaryLogicalOperator::cases()),
-        new GlobalScope()
     );
 
     $this->assertNull(FilterParser::parse($criteria));

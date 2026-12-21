@@ -44,25 +44,6 @@ test('default', function (): void {
     );
 });
 
-test('soft delete', function (): void {
-    $studio = Studio::factory()->trashed()->createOne();
-
-    $studio->unsetRelations();
-
-    $response = get(route('api.studio.show', ['studio' => $studio]));
-
-    $response->assertJson(
-        json_decode(
-            json_encode(
-                new StudioJsonResource($studio, new Query())
-                    ->response()
-                    ->getData()
-            ),
-            true
-        )
-    );
-});
-
 test('allowed include paths', function (): void {
     $schema = new StudioSchema();
 

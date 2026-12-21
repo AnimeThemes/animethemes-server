@@ -3,11 +3,8 @@
 declare(strict_types=1);
 
 use App\Concerns\Actions\Http\Api\SortsModels;
-use App\Constants\ModelConstants;
 use App\Contracts\Http\Api\Field\SortableField;
-use App\Enums\Http\Api\Filter\TrashedStatus;
 use App\Enums\Http\Api\Sort\Direction;
-use App\Http\Api\Criteria\Filter\TrashedCriteria;
 use App\Http\Api\Criteria\Paging\Criteria;
 use App\Http\Api\Criteria\Paging\OffsetCriteria;
 use App\Http\Api\Field\Field;
@@ -182,134 +179,6 @@ test('updated at filter', function (): void {
     });
 
     $page = Page::query()->where(BaseModel::ATTRIBUTE_UPDATED_AT, $updatedFilter)->get();
-
-    $response = get(route('api.page.index', $parameters));
-
-    $response->assertJson(
-        json_decode(
-            json_encode(
-                new PageCollection($page, new Query($parameters))
-                    ->response()
-                    ->getData()
-            ),
-            true
-        )
-    );
-});
-
-test('without trashed filter', function (): void {
-    $parameters = [
-        FilterParser::param() => [
-            TrashedCriteria::PARAM_VALUE => TrashedStatus::WITHOUT->value,
-        ],
-        PagingParser::param() => [
-            OffsetCriteria::SIZE_PARAM => Criteria::MAX_RESULTS,
-        ],
-    ];
-
-    Page::factory()->count(fake()->randomDigitNotNull())->create();
-
-    Page::factory()->trashed()->count(fake()->randomDigitNotNull())->create();
-
-    $page = Page::withoutTrashed()->get();
-
-    $response = get(route('api.page.index', $parameters));
-
-    $response->assertJson(
-        json_decode(
-            json_encode(
-                new PageCollection($page, new Query($parameters))
-                    ->response()
-                    ->getData()
-            ),
-            true
-        )
-    );
-});
-
-test('with trashed filter', function (): void {
-    $parameters = [
-        FilterParser::param() => [
-            TrashedCriteria::PARAM_VALUE => TrashedStatus::WITH->value,
-        ],
-        PagingParser::param() => [
-            OffsetCriteria::SIZE_PARAM => Criteria::MAX_RESULTS,
-        ],
-    ];
-
-    Page::factory()->count(fake()->randomDigitNotNull())->create();
-
-    Page::factory()->trashed()->count(fake()->randomDigitNotNull())->create();
-
-    $page = Page::withTrashed()->get();
-
-    $response = get(route('api.page.index', $parameters));
-
-    $response->assertJson(
-        json_decode(
-            json_encode(
-                new PageCollection($page, new Query($parameters))
-                    ->response()
-                    ->getData()
-            ),
-            true
-        )
-    );
-});
-
-test('only trashed filter', function (): void {
-    $parameters = [
-        FilterParser::param() => [
-            TrashedCriteria::PARAM_VALUE => TrashedStatus::ONLY->value,
-        ],
-        PagingParser::param() => [
-            OffsetCriteria::SIZE_PARAM => Criteria::MAX_RESULTS,
-        ],
-    ];
-
-    Page::factory()->count(fake()->randomDigitNotNull())->create();
-
-    Page::factory()->trashed()->count(fake()->randomDigitNotNull())->create();
-
-    $page = Page::onlyTrashed()->get();
-
-    $response = get(route('api.page.index', $parameters));
-
-    $response->assertJson(
-        json_decode(
-            json_encode(
-                new PageCollection($page, new Query($parameters))
-                    ->response()
-                    ->getData()
-            ),
-            true
-        )
-    );
-});
-
-test('deleted at filter', function (): void {
-    $deletedFilter = fake()->date();
-    $excludedDate = fake()->date();
-
-    $parameters = [
-        FilterParser::param() => [
-            ModelConstants::ATTRIBUTE_DELETED_AT => $deletedFilter,
-            TrashedCriteria::PARAM_VALUE => TrashedStatus::WITH->value,
-        ],
-        PagingParser::param() => [
-            OffsetCriteria::SIZE_PARAM => Criteria::MAX_RESULTS,
-        ],
-    ];
-
-    Date::withTestNow($deletedFilter, function (): void {
-        Page::factory()->trashed()->count(fake()->randomDigitNotNull())->create();
-    });
-
-    Date::withTestNow($excludedDate, function (): void {
-        Page::factory()->trashed()->count(fake()->randomDigitNotNull())->create();
-    });
-
-    $page = Page::withTrashed()->where(ModelConstants::ATTRIBUTE_DELETED_AT, $deletedFilter)->get();
 
     $response = get(route('api.page.index', $parameters));
 

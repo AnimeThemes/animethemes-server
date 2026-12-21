@@ -30,21 +30,6 @@ test('forbidden', function (): void {
     $response->assertForbidden();
 });
 
-test('trashed', function (): void {
-    $theme = AnimeTheme::factory()
-        ->trashed()
-        ->for(Anime::factory())
-        ->createOne();
-
-    $user = User::factory()->withPermissions(CrudPermission::DELETE->format(AnimeTheme::class))->createOne();
-
-    Sanctum::actingAs($user);
-
-    $response = delete(route('api.animetheme.destroy', ['animetheme' => $theme]));
-
-    $response->assertNotFound();
-});
-
 test('deleted', function (): void {
     $theme = AnimeTheme::factory()->for(Anime::factory())->createOne();
 
@@ -55,5 +40,5 @@ test('deleted', function (): void {
     $response = delete(route('api.animetheme.destroy', ['animetheme' => $theme]));
 
     $response->assertOk();
-    $this->assertSoftDeleted($theme);
+    $this->assertModelMissing($theme);
 });

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Database\Seeders\Auth\Permission;
 
 use App\Enums\Auth\CrudPermission;
-use App\Enums\Auth\ExtendedCrudPermission;
 use App\Enums\Auth\SpecialPermission;
 use App\Models\Admin\Announcement;
 use App\Models\Admin\Dump;
@@ -50,10 +49,6 @@ class PermissionSeeder extends Seeder
      */
     public function run(): void
     {
-        $extendedCrudPermissions = array_merge(
-            CrudPermission::cases(),
-            ExtendedCrudPermission::cases(),
-        );
 
         // Admin Resources
         $this->registerResource(Announcement::class, CrudPermission::cases());
@@ -66,7 +61,7 @@ class PermissionSeeder extends Seeder
         $this->registerResource(Prohibition::class, [CrudPermission::VIEW, CrudPermission::UPDATE]);
         $this->registerResource(Role::class, CrudPermission::cases());
         $this->registerResource(Sanction::class, CrudPermission::cases());
-        $this->registerResource(User::class, $extendedCrudPermissions);
+        $this->registerResource(User::class, CrudPermission::cases());
 
         // List Resources
         $this->registerResource(ExternalEntry::class, CrudPermission::cases());
@@ -81,23 +76,23 @@ class PermissionSeeder extends Seeder
         $this->registerResource(WatchHistory::class, CrudPermission::cases());
 
         // Wiki Resources
-        $this->registerResource(Anime::class, $extendedCrudPermissions);
-        $this->registerResource(AnimeSynonym::class, $extendedCrudPermissions);
-        $this->registerResource(AnimeTheme::class, $extendedCrudPermissions);
-        $this->registerResource(AnimeThemeEntry::class, $extendedCrudPermissions);
-        $this->registerResource(Artist::class, $extendedCrudPermissions);
-        $this->registerResource(Audio::class, $extendedCrudPermissions);
-        $this->registerResource(Group::class, $extendedCrudPermissions);
-        $this->registerResource(ExternalResource::class, $extendedCrudPermissions);
-        $this->registerResource(Image::class, $extendedCrudPermissions);
-        $this->registerResource(Page::class, $extendedCrudPermissions);
-        $this->registerResource(Performance::class, $extendedCrudPermissions);
-        $this->registerResource(Series::class, $extendedCrudPermissions);
-        $this->registerResource(Song::class, $extendedCrudPermissions);
-        $this->registerResource(Studio::class, $extendedCrudPermissions);
-        $this->registerResource(Synonym::class, $extendedCrudPermissions);
-        $this->registerResource(Video::class, $extendedCrudPermissions);
-        $this->registerResource(VideoScript::class, $extendedCrudPermissions);
+        $this->registerResource(Anime::class, CrudPermission::cases());
+        $this->registerResource(AnimeSynonym::class, CrudPermission::cases());
+        $this->registerResource(AnimeTheme::class, CrudPermission::cases());
+        $this->registerResource(AnimeThemeEntry::class, CrudPermission::cases());
+        $this->registerResource(Artist::class, CrudPermission::cases());
+        $this->registerResource(Audio::class, CrudPermission::cases());
+        $this->registerResource(Group::class, CrudPermission::cases());
+        $this->registerResource(ExternalResource::class, CrudPermission::cases());
+        $this->registerResource(Image::class, CrudPermission::cases());
+        $this->registerResource(Page::class, CrudPermission::cases());
+        $this->registerResource(Performance::class, CrudPermission::cases());
+        $this->registerResource(Series::class, CrudPermission::cases());
+        $this->registerResource(Song::class, CrudPermission::cases());
+        $this->registerResource(Studio::class, CrudPermission::cases());
+        $this->registerResource(Synonym::class, CrudPermission::cases());
+        $this->registerResource(Video::class, CrudPermission::cases());
+        $this->registerResource(VideoScript::class, CrudPermission::cases());
 
         // Special Permissions
         $this->registerAbilities(array_column(SpecialPermission::cases(), 'value'));

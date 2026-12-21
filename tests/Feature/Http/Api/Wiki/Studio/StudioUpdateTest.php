@@ -33,20 +33,6 @@ test('forbidden', function (): void {
     $response->assertForbidden();
 });
 
-test('trashed', function (): void {
-    $studio = Studio::factory()->trashed()->createOne();
-
-    $parameters = Studio::factory()->raw();
-
-    $user = User::factory()->withPermissions(CrudPermission::UPDATE->format(Studio::class))->createOne();
-
-    Sanctum::actingAs($user);
-
-    $response = put(route('api.studio.update', ['studio' => $studio] + $parameters));
-
-    $response->assertNotFound();
-});
-
 test('update', function (): void {
     $studio = Studio::factory()->createOne();
 

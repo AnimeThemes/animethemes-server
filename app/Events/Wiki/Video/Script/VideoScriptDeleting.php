@@ -12,7 +12,7 @@ use App\Models\Wiki\Video\VideoScript;
 /**
  * @extends BaseEvent<VideoScript>
  */
-class VideoScriptForceDeleting extends BaseEvent implements RemoveFromStorageEvent
+class VideoScriptDeleting extends BaseEvent implements RemoveFromStorageEvent
 {
     public function removeFromStorage(): void
     {

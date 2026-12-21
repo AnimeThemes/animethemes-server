@@ -32,7 +32,7 @@ class TrackController extends BaseController
         parent::__construct(PlaylistTrack::class, 'track,playlist');
 
         $this->middleware(EnsureFeaturesAreActive::using(AllowPlaylistManagement::class))->except(['index', 'show']);
-        $this->middleware(PlaylistExceedsTrackLimit::class)->only(['store', 'restore']);
+        $this->middleware(PlaylistExceedsTrackLimit::class)->only('store');
     }
 
     public function index(IndexRequest $request, Playlist $playlist, IndexAction $action): TrackCollection

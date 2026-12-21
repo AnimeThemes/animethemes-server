@@ -12,7 +12,7 @@ use App\Models\Wiki\Audio;
 /**
  * @extends BaseEvent<Audio>
  */
-class AudioForceDeleting extends BaseEvent implements RemoveFromStorageEvent
+class AudioDeleting extends BaseEvent implements RemoveFromStorageEvent
 {
     /**
      * Remove the audio from the bucket.

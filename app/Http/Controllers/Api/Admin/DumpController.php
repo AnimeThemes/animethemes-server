@@ -64,7 +64,7 @@ class DumpController extends BaseController
 
     public function destroy(Dump $dump, DestroyAction $action): JsonResponse
     {
-        $message = $action->forceDelete($dump);
+        $message = $action->delete($dump);
 
         return new JsonResponse([
             'message' => $message,

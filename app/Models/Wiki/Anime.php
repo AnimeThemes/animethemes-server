@@ -4,19 +4,16 @@ declare(strict_types=1);
 
 namespace App\Models\Wiki;
 
-use App\Concerns\Models\SoftDeletes;
 use App\Concerns\Models\Submitable;
 use App\Contracts\Models\HasImages;
 use App\Contracts\Models\HasResources;
 use App\Contracts\Models\HasSynonyms;
-use App\Contracts\Models\SoftDeletable;
 use App\Enums\Models\Wiki\AnimeFormat;
 use App\Enums\Models\Wiki\AnimeMediaFormat;
 use App\Enums\Models\Wiki\AnimeSeason;
 use App\Events\Wiki\Anime\AnimeCreated;
 use App\Events\Wiki\Anime\AnimeDeleted;
 use App\Events\Wiki\Anime\AnimeDeleting;
-use App\Events\Wiki\Anime\AnimeRestored;
 use App\Events\Wiki\Anime\AnimeUpdated;
 use App\Http\Resources\Pivot\Wiki\Resource\AnimeSeriesJsonResource;
 use App\Http\Resources\Pivot\Wiki\Resource\AnimeStudioJsonResource;
@@ -69,12 +66,11 @@ use RuntimeException;
  */
 #[ObservedBy(AnimeObserver::class)]
 #[Table(Anime::TABLE, Anime::ATTRIBUTE_ID)]
-class Anime extends BaseModel implements Auditable, HasImages, HasResources, HasSynonyms, SoftDeletable
+class Anime extends BaseModel implements Auditable, HasImages, HasResources, HasSynonyms
 {
     use HasAudits;
     use HasFactory;
     use Searchable;
-    use SoftDeletes;
     use Submitable;
 
     final public const string TABLE = 'anime';
@@ -118,7 +114,6 @@ class Anime extends BaseModel implements Auditable, HasImages, HasResources, Has
         'created' => AnimeCreated::class,
         'deleted' => AnimeDeleted::class,
         'deleting' => AnimeDeleting::class,
-        'restored' => AnimeRestored::class,
         'updated' => AnimeUpdated::class,
     ];
 

@@ -16,7 +16,7 @@ class PlaylistTypesenseModel
         return [
             'id' => (string) $playlist->getKey(),
             'name' => $playlist->name,
-            'created_at' => $playlist->created_at?->timestamp,
+            'created_at' => $playlist->created_at->timestamp,
         ];
     }
 }

@@ -29,18 +29,6 @@ test('forbidden', function (): void {
     $response->assertForbidden();
 });
 
-test('trashed', function (): void {
-    $anime = Anime::factory()->trashed()->createOne();
-
-    $user = User::factory()->withPermissions(CrudPermission::DELETE->format(Anime::class))->createOne();
-
-    Sanctum::actingAs($user);
-
-    $response = delete(route('api.anime.destroy', ['anime' => $anime]));
-
-    $response->assertNotFound();
-});
-
 test('deleted', function (): void {
     $anime = Anime::factory()->createOne();
 
@@ -51,5 +39,5 @@ test('deleted', function (): void {
     $response = delete(route('api.anime.destroy', ['anime' => $anime]));
 
     $response->assertOk();
-    $this->assertSoftDeleted($anime);
+    $this->assertModelMissing($anime);
 });

@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use App\Constants\Config\VideoConstants;
-use App\Events\Wiki\Video\Script\VideoScriptForceDeleting;
+use App\Events\Wiki\Video\Script\VideoScriptDeleting;
 use App\Models\Wiki\Video;
 use App\Models\Wiki\Video\VideoScript;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -53,7 +53,7 @@ test('script storage deletion', function (): void {
 });
 
 test('script storage force deletion', function (): void {
-    Event::fakeExcept(VideoScriptForceDeleting::class);
+    Event::fakeExcept(VideoScriptDeleting::class);
 
     $fs = Storage::fake(Config::get(VideoConstants::SCRIPT_DISK_QUALIFIED));
     $file = File::fake()->create(fake()->word().'.ogg', fake()->randomDigitNotNull());
@@ -63,7 +63,7 @@ test('script storage force deletion', function (): void {
         VideoScript::ATTRIBUTE_PATH => $fsFile,
     ]);
 
-    $script->forceDelete();
+    $script->delete();
 
     $this->assertFalse($fs->exists($script->path));
 });

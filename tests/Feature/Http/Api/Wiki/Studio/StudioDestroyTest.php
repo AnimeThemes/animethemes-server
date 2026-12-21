@@ -29,18 +29,6 @@ test('forbidden', function (): void {
     $response->assertForbidden();
 });
 
-test('trashed', function (): void {
-    $studio = Studio::factory()->trashed()->createOne();
-
-    $user = User::factory()->withPermissions(CrudPermission::DELETE->format(Studio::class))->createOne();
-
-    Sanctum::actingAs($user);
-
-    $response = delete(route('api.studio.destroy', ['studio' => $studio]));
-
-    $response->assertNotFound();
-});
-
 test('deleted', function (): void {
     $studio = Studio::factory()->createOne();
 
@@ -51,5 +39,5 @@ test('deleted', function (): void {
     $response = delete(route('api.studio.destroy', ['studio' => $studio]));
 
     $response->assertOk();
-    $this->assertSoftDeleted($studio);
+    $this->assertModelMissing($studio);
 });

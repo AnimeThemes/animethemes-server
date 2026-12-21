@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Filament\Submission\Resources;
 
-use App\Contracts\Models\SoftDeletable;
 use App\Filament\Actions\Base\ViewAction;
 use App\Models\BaseModel;
 use Filament\Actions\Action;
@@ -15,11 +14,8 @@ use Filament\QueryBuilder\Constraints\DateConstraint;
 use Filament\Resources\Resource;
 use Filament\Support\Enums\Width;
 use Filament\Tables\Enums\FiltersLayout;
-use Filament\Tables\Filters\TrashedFilter;
 use Filament\Tables\Table;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\SoftDeletingScope;
 use Illuminate\Support\Facades\Gate;
 
 abstract class BaseSubmissionResource extends Resource
@@ -62,10 +58,7 @@ abstract class BaseSubmissionResource extends Resource
      */
     public static function getFilters(): array
     {
-        return [
-            TrashedFilter::make()
-                ->visible(in_array(SoftDeletable::class, class_implements(static::getModel()))),
-        ];
+        return [];
     }
 
     /**
@@ -115,14 +108,6 @@ abstract class BaseSubmissionResource extends Resource
     public static function getTableActions(): array
     {
         return [];
-    }
-
-    public static function getEloquentQuery(): Builder
-    {
-        return parent::getEloquentQuery()
-            ->withoutGlobalScopes([
-                SoftDeletingScope::class,
-            ]);
     }
 
     /**

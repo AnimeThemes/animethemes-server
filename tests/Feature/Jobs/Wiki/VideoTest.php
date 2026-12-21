@@ -5,7 +5,6 @@ declare(strict_types=1);
 use App\Constants\FeatureConstants;
 use App\Events\Wiki\Video\VideoCreated;
 use App\Events\Wiki\Video\VideoDeleted;
-use App\Events\Wiki\Video\VideoRestored;
 use App\Events\Wiki\Video\VideoUpdated;
 use App\Jobs\SendDiscordNotificationJob;
 use App\Models\Wiki\Video;
@@ -31,18 +30,6 @@ test('video deleted sends discord notification', function (): void {
     Event::fakeExcept(VideoDeleted::class);
 
     $video->delete();
-
-    Bus::assertDispatched(SendDiscordNotificationJob::class);
-});
-
-test('video restored sends discord notification', function (): void {
-    $video = Video::factory()->createOne();
-
-    Feature::activate(FeatureConstants::ALLOW_DISCORD_NOTIFICATIONS);
-    Bus::fake(SendDiscordNotificationJob::class);
-    Event::fakeExcept(VideoRestored::class);
-
-    $video->restore();
 
     Bus::assertDispatched(SendDiscordNotificationJob::class);
 });

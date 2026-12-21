@@ -32,7 +32,7 @@ class PlaylistController extends BaseController
         parent::__construct(Playlist::class, 'playlist');
 
         $this->middleware(EnsureFeaturesAreActive::using(AllowPlaylistManagement::class))->except(['index', 'show']);
-        $this->middleware(UserExceedsPlaylistLimit::class)->only(['store', 'restore']);
+        $this->middleware(UserExceedsPlaylistLimit::class)->only('store');
     }
 
     public function index(IndexRequest $request, IndexAction $action): PlaylistCollection
@@ -81,7 +81,7 @@ class PlaylistController extends BaseController
 
     public function destroy(Playlist $playlist, DestroyAction $action): JsonResponse
     {
-        $message = $action->forceDelete($playlist);
+        $message = $action->delete($playlist);
 
         return new JsonResponse([
             'message' => $message,

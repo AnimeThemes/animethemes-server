@@ -6,8 +6,6 @@ use App\Enums\Auth\CrudPermission;
 use App\Enums\Auth\SpecialPermission;
 use App\Filament\Actions\Base\DeleteAction;
 use App\Filament\Actions\Base\EditAction;
-use App\Filament\Actions\Base\ForceDeleteAction;
-use App\Filament\Actions\Base\RestoreAction;
 use App\Filament\Resources\Wiki\VideoResource;
 use App\Models\Auth\User;
 use App\Models\Wiki\Video as VideoModel;
@@ -82,21 +80,4 @@ test('user cannot delete record', function (): void {
 
     Livewire::test(getIndexPage(VideoResource::class))
         ->assertActionDoesNotExist(TestAction::make(DeleteAction::getDefaultName())->table($record));
-});
-
-test('user cannot restore record', function (): void {
-    $record = VideoModel::factory()->createOne();
-
-    $record->delete();
-
-    Livewire::test(getIndexPage(VideoResource::class))
-        ->filterTable('trashed', 0)
-        ->assertActionDoesNotExist(TestAction::make(RestoreAction::getDefaultName())->table($record));
-});
-
-test('user cannot force delete record', function (): void {
-    $record = VideoModel::factory()->createOne();
-
-    Livewire::test(getIndexPage(VideoResource::class))
-        ->assertActionDoesNotExist(TestAction::make(ForceDeleteAction::getDefaultName())->table($record));
 });

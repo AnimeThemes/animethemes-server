@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 use App\Events\Wiki\Artist\ArtistCreated;
 use App\Events\Wiki\Artist\ArtistDeleted;
-use App\Events\Wiki\Artist\ArtistRestored;
 use App\Events\Wiki\Artist\ArtistUpdated;
 use App\Models\Wiki\Artist;
 use Illuminate\Support\Arr;
@@ -22,22 +21,6 @@ test('artist deleted event dispatched', function (): void {
     $artist->delete();
 
     Event::assertDispatched(ArtistDeleted::class);
-});
-
-test('artist restored event dispatched', function (): void {
-    $artist = Artist::factory()->createOne();
-
-    $artist->restore();
-
-    Event::assertDispatched(ArtistRestored::class);
-});
-
-test('artist restores quietly', function (): void {
-    $artist = Artist::factory()->createOne();
-
-    $artist->restore();
-
-    Event::assertNotDispatched(ArtistUpdated::class);
 });
 
 test('artist updated event dispatched', function (): void {

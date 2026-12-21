@@ -35,21 +35,6 @@ test('forbidden', function (): void {
     $response->assertForbidden();
 });
 
-test('trashed', function (): void {
-    $entry = AnimeThemeEntry::factory()
-        ->trashed()
-        ->for(AnimeTheme::factory()->for(Anime::factory()))
-        ->createOne();
-
-    $user = User::factory()->withPermissions(CrudPermission::DELETE->format(AnimeThemeEntry::class))->createOne();
-
-    Sanctum::actingAs($user);
-
-    $response = delete(route('api.animethemeentry.destroy', ['animethemeentry' => $entry]));
-
-    $response->assertNotFound();
-});
-
 test('deleted', function (): void {
     $entry = AnimeThemeEntry::factory()
         ->for(AnimeTheme::factory()->for(Anime::factory()))
@@ -62,5 +47,5 @@ test('deleted', function (): void {
     $response = delete(route('api.animethemeentry.destroy', ['animethemeentry' => $entry]));
 
     $response->assertOk();
-    $this->assertSoftDeleted($entry);
+    $this->assertModelMissing($entry);
 });

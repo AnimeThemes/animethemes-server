@@ -6,7 +6,6 @@ namespace App\Events\Wiki\Song\Performance;
 
 use App\Contracts\Events\UpdateRelatedIndicesEvent;
 use App\Events\Base\Wiki\WikiDeletedEvent;
-use App\Filament\Resources\Wiki\Song\PerformanceResource as PerformanceFilament;
 use App\Models\Wiki\Artist;
 use App\Models\Wiki\Song\Performance;
 
@@ -36,16 +35,6 @@ class PerformanceDeleted extends WikiDeletedEvent implements UpdateRelatedIndice
         }
 
         return "Song '**{$song->getName()}**' has been detached from Artist '**{$artistName}**'.";
-    }
-
-    protected function getNotificationMessage(): string
-    {
-        return "Performance '{$this->getModel()->getName()}' has been deleted. It will be automatically pruned in one week. Please review.";
-    }
-
-    protected function getFilamentNotificationUrl(): string
-    {
-        return PerformanceFilament::getUrl('view', ['record' => $this->getModel()]);
     }
 
     public function updateRelatedIndices(): void

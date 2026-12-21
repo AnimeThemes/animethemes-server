@@ -4,18 +4,19 @@ declare(strict_types=1);
 
 namespace App\Models\Wiki\Anime;
 
-use App\Concerns\Models\SoftDeletes;
-use App\Contracts\Models\SoftDeletable;
 use App\Enums\Models\Wiki\AnimeSynonymType;
 use App\Models\BaseModel;
 use App\Models\Wiki\Anime;
 use App\Scout\Elasticsearch\Models\Wiki\Anime\AnimeSynonymElasticModel;
-use App\Scout\Typesense\Models\Wiki\Anime\AnimeSynonymTypesenseModel;
 use Elastic\ScoutDriverPlus\Searchable;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Config;
+use Laravel\Scout\EngineManager;
+use Laravel\Scout\Engines\Engine;
+use Laravel\Scout\Engines\NullEngine;
 use OwenIt\Auditing\Auditable as HasAudits;
 use OwenIt\Auditing\Contracts\Auditable;
 use RuntimeException;
@@ -30,12 +31,11 @@ use RuntimeException;
  * @deprecated Use Synonym instead.
  */
 #[Table(AnimeSynonym::TABLE, AnimeSynonym::ATTRIBUTE_ID)]
-class AnimeSynonym extends BaseModel implements Auditable, SoftDeletable
+class AnimeSynonym extends BaseModel implements Auditable
 {
     use HasAudits;
     use HasFactory;
     use Searchable;
-    use SoftDeletes;
 
     final public const string TABLE = 'anime_synonyms';
 
@@ -81,9 +81,15 @@ class AnimeSynonym extends BaseModel implements Auditable, SoftDeletable
         return match ($driver = Config::get('scout.driver')) {
             'collection',
             'elastic' => AnimeSynonymElasticModel::toSearchableArray($this),
-            'typesense' => AnimeSynonymTypesenseModel::toSearchableArray($this),
             default => throw new RuntimeException("Unsupported {$driver} search driver configured."),
         };
+    }
+
+    public function searchableUsing(): Engine
+    {
+        return Config::get('scout.driver') === 'typesense'
+            ? new NullEngine()
+            : App::make(EngineManager::class)->engine();
     }
 
     public function getName(): string

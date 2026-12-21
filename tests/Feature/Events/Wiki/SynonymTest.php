@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 use App\Events\Wiki\Synonym\SynonymCreated;
 use App\Events\Wiki\Synonym\SynonymDeleted;
-use App\Events\Wiki\Synonym\SynonymRestored;
 use App\Events\Wiki\Synonym\SynonymUpdated;
 use App\Models\Wiki\Anime;
 use App\Models\Wiki\Synonym;
@@ -27,26 +26,6 @@ test('synonym deleted event dispatched', function (): void {
     $synonym->delete();
 
     Event::assertDispatched(SynonymDeleted::class);
-});
-
-test('synonym restored event dispatched', function (): void {
-    $synonym = Synonym::factory()
-        ->for(Anime::factory(), Synonym::RELATION_SYNONYMABLE)
-        ->createOne();
-
-    $synonym->restore();
-
-    Event::assertDispatched(SynonymRestored::class);
-});
-
-test('synonym restores quietly', function (): void {
-    $synonym = Synonym::factory()
-        ->for(Anime::factory(), Synonym::RELATION_SYNONYMABLE)
-        ->createOne();
-
-    $synonym->restore();
-
-    Event::assertNotDispatched(SynonymUpdated::class);
 });
 
 test('synonym updated event dispatched', function (): void {

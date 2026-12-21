@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 use App\Events\Wiki\Anime\Theme\ThemeCreated;
 use App\Events\Wiki\Anime\Theme\ThemeDeleted;
-use App\Events\Wiki\Anime\Theme\ThemeRestored;
 use App\Events\Wiki\Anime\Theme\ThemeUpdated;
 use App\Models\Wiki\Anime;
 use App\Models\Wiki\Anime\AnimeTheme;
@@ -27,26 +26,6 @@ test('theme deleted event dispatched', function (): void {
     $theme->delete();
 
     Event::assertDispatched(ThemeDeleted::class);
-});
-
-test('theme restored event dispatched', function (): void {
-    $theme = AnimeTheme::factory()
-        ->for(Anime::factory())
-        ->createOne();
-
-    $theme->restore();
-
-    Event::assertDispatched(ThemeRestored::class);
-});
-
-test('theme restores quietly', function (): void {
-    $theme = AnimeTheme::factory()
-        ->for(Anime::factory())
-        ->createOne();
-
-    $theme->restore();
-
-    Event::assertNotDispatched(ThemeUpdated::class);
 });
 
 test('theme updated event dispatched', function (): void {

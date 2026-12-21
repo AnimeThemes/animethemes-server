@@ -6,7 +6,6 @@ namespace App\Events\Wiki\Anime\Theme\Entry;
 
 use App\Contracts\Events\UpdateRelatedIndicesEvent;
 use App\Events\Base\Wiki\WikiDeletedEvent;
-use App\Filament\Resources\Wiki\Anime\Theme\EntryResource as EntryFilament;
 use App\Models\Wiki\Anime\Theme\AnimeThemeEntry;
 use App\Models\Wiki\Video;
 
@@ -15,11 +14,6 @@ use App\Models\Wiki\Video;
  */
 class EntryDeleted extends WikiDeletedEvent implements UpdateRelatedIndicesEvent
 {
-    protected function getFilamentNotificationUrl(): string
-    {
-        return EntryFilament::getUrl('view', ['record' => $this->getModel()]);
-    }
-
     public function updateRelatedIndices(): void
     {
         $entry = $this->getModel();

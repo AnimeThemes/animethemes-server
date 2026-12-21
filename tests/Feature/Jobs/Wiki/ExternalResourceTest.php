@@ -5,7 +5,6 @@ declare(strict_types=1);
 use App\Constants\FeatureConstants;
 use App\Events\Wiki\ExternalResource\ExternalResourceCreated;
 use App\Events\Wiki\ExternalResource\ExternalResourceDeleted;
-use App\Events\Wiki\ExternalResource\ExternalResourceRestored;
 use App\Events\Wiki\ExternalResource\ExternalResourceUpdated;
 use App\Jobs\SendDiscordNotificationJob;
 use App\Models\Wiki\ExternalResource;
@@ -31,18 +30,6 @@ test('resource deleted sends discord notification', function (): void {
     Event::fakeExcept(ExternalResourceDeleted::class);
 
     $resource->delete();
-
-    Bus::assertDispatched(SendDiscordNotificationJob::class);
-});
-
-test('resource restored sends discord notification', function (): void {
-    $resource = ExternalResource::factory()->createOne();
-
-    Feature::activate(FeatureConstants::ALLOW_DISCORD_NOTIFICATIONS);
-    Bus::fake(SendDiscordNotificationJob::class);
-    Event::fakeExcept(ExternalResourceRestored::class);
-
-    $resource->restore();
 
     Bus::assertDispatched(SendDiscordNotificationJob::class);
 });

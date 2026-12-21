@@ -17,8 +17,7 @@ class SongTypesenseModel
             'id' => (string) $song->getKey(),
             'title' => $song->title,
             'title_native' => $song->title_native,
-            'created_at' => $song->created_at?->timestamp,
-            'updated_at' => $song->updated_at?->timestamp,
+            'created_at' => $song->created_at->timestamp,
         ];
     }
 }

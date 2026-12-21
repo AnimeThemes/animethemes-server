@@ -53,18 +53,6 @@ test('audio streaming permitted for bypass', function (): void {
     $response->assertSuccessful();
 });
 
-test('cannot stream soft deleted audio', function (): void {
-    Storage::fake(Config::get(AudioConstants::DEFAULT_DISK_QUALIFIED));
-
-    Feature::activate(AllowAudioStreams::class);
-
-    $audio = Audio::factory()->trashed()->createOne();
-
-    $response = get(route('audio.show', ['audio' => $audio]));
-
-    $response->assertNotFound();
-});
-
 test('invalid streaming method error', function (): void {
     Storage::fake(Config::get(AudioConstants::DEFAULT_DISK_QUALIFIED));
 

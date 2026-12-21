@@ -6,17 +6,14 @@ namespace App\Models\Wiki\Anime\Theme;
 
 use App\Concerns\Models\Aggregate\AggregatesLike;
 use App\Concerns\Models\InteractsWithLikes;
-use App\Concerns\Models\SoftDeletes;
 use App\Contracts\Http\Api\InteractsWithSchema;
 use App\Contracts\Models\HasAggregateLikes;
 use App\Contracts\Models\HasResources;
 use App\Contracts\Models\Likeable;
-use App\Contracts\Models\SoftDeletable;
 use App\Enums\Models\Wiki\ThemeType;
 use App\Events\Wiki\Anime\Theme\Entry\EntryCreated;
 use App\Events\Wiki\Anime\Theme\Entry\EntryDeleted;
-use App\Events\Wiki\Anime\Theme\Entry\EntryForceDeleting;
-use App\Events\Wiki\Anime\Theme\Entry\EntryRestored;
+use App\Events\Wiki\Anime\Theme\Entry\EntryDeleting;
 use App\Events\Wiki\Anime\Theme\Entry\EntryUpdated;
 use App\Http\Api\Schema\Wiki\Anime\Theme\EntrySchema;
 use App\Http\Resources\Pivot\Wiki\Resource\AnimeThemeEntryVideoJsonResource;
@@ -66,14 +63,13 @@ use Znck\Eloquent\Traits\BelongsToThrough as ZnckBelongsToThrough;
  * @method static AnimeThemeEntryFactory factory(...$parameters)
  */
 #[Table(AnimeThemeEntry::TABLE, AnimeThemeEntry::ATTRIBUTE_ID)]
-class AnimeThemeEntry extends BaseModel implements Auditable, HasAggregateLikes, HasResources, InteractsWithSchema, Likeable, SoftDeletable
+class AnimeThemeEntry extends BaseModel implements Auditable, HasAggregateLikes, HasResources, InteractsWithSchema, Likeable
 {
     use AggregatesLike;
     use HasAudits;
     use HasFactory;
     use InteractsWithLikes;
     use Searchable;
-    use SoftDeletes;
     use ZnckBelongsToThrough;
 
     final public const string TABLE = 'anime_theme_entries';
@@ -107,8 +103,7 @@ class AnimeThemeEntry extends BaseModel implements Auditable, HasAggregateLikes,
     protected $dispatchesEvents = [
         'created' => EntryCreated::class,
         'deleted' => EntryDeleted::class,
-        'forceDeleting' => EntryForceDeleting::class,
-        'restored' => EntryRestored::class,
+        'deleting' => EntryDeleting::class,
         'updated' => EntryUpdated::class,
     ];
 
@@ -165,6 +160,11 @@ class AnimeThemeEntry extends BaseModel implements Auditable, HasAggregateLikes,
             'typesense' => AnimeThemeEntryTypesenseModel::toSearchableArray($this),
             default => throw new RuntimeException("Unsupported {$driver} search driver configured."),
         };
+    }
+
+    public function searchableAs(): string
+    {
+        return Config::get('scout.prefix').(Config::get('scout.driver') === 'typesense' ? 'entries' : $this->getTable());
     }
 
     public function getName(): string

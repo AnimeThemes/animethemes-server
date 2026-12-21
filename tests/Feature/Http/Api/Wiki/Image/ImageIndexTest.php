@@ -3,14 +3,11 @@
 declare(strict_types=1);
 
 use App\Concerns\Actions\Http\Api\SortsModels;
-use App\Constants\ModelConstants;
 use App\Contracts\Http\Api\Field\SortableField;
-use App\Enums\Http\Api\Filter\TrashedStatus;
 use App\Enums\Http\Api\Sort\Direction;
 use App\Enums\Models\Wiki\AnimeMediaFormat;
 use App\Enums\Models\Wiki\AnimeSeason;
 use App\Enums\Models\Wiki\ImageFacet;
-use App\Http\Api\Criteria\Filter\TrashedCriteria;
 use App\Http\Api\Criteria\Paging\Criteria;
 use App\Http\Api\Criteria\Paging\OffsetCriteria;
 use App\Http\Api\Field\Field;
@@ -229,134 +226,6 @@ test('updated at filter', function (): void {
     });
 
     $image = Image::query()->where(BaseModel::ATTRIBUTE_UPDATED_AT, $updatedFilter)->get();
-
-    $response = get(route('api.image.index', $parameters));
-
-    $response->assertJson(
-        json_decode(
-            json_encode(
-                new ImageCollection($image, new Query($parameters))
-                    ->response()
-                    ->getData()
-            ),
-            true
-        )
-    );
-});
-
-test('without trashed filter', function (): void {
-    $parameters = [
-        FilterParser::param() => [
-            TrashedCriteria::PARAM_VALUE => TrashedStatus::WITHOUT->value,
-        ],
-        PagingParser::param() => [
-            OffsetCriteria::SIZE_PARAM => Criteria::MAX_RESULTS,
-        ],
-    ];
-
-    Image::factory()->count(fake()->randomDigitNotNull())->create();
-
-    Image::factory()->trashed()->count(fake()->randomDigitNotNull())->create();
-
-    $image = Image::withoutTrashed()->get();
-
-    $response = get(route('api.image.index', $parameters));
-
-    $response->assertJson(
-        json_decode(
-            json_encode(
-                new ImageCollection($image, new Query($parameters))
-                    ->response()
-                    ->getData()
-            ),
-            true
-        )
-    );
-});
-
-test('with trashed filter', function (): void {
-    $parameters = [
-        FilterParser::param() => [
-            TrashedCriteria::PARAM_VALUE => TrashedStatus::WITH->value,
-        ],
-        PagingParser::param() => [
-            OffsetCriteria::SIZE_PARAM => Criteria::MAX_RESULTS,
-        ],
-    ];
-
-    Image::factory()->count(fake()->randomDigitNotNull())->create();
-
-    Image::factory()->trashed()->count(fake()->randomDigitNotNull())->create();
-
-    $image = Image::withTrashed()->get();
-
-    $response = get(route('api.image.index', $parameters));
-
-    $response->assertJson(
-        json_decode(
-            json_encode(
-                new ImageCollection($image, new Query($parameters))
-                    ->response()
-                    ->getData()
-            ),
-            true
-        )
-    );
-});
-
-test('only trashed filter', function (): void {
-    $parameters = [
-        FilterParser::param() => [
-            TrashedCriteria::PARAM_VALUE => TrashedStatus::ONLY->value,
-        ],
-        PagingParser::param() => [
-            OffsetCriteria::SIZE_PARAM => Criteria::MAX_RESULTS,
-        ],
-    ];
-
-    Image::factory()->count(fake()->randomDigitNotNull())->create();
-
-    Image::factory()->trashed()->count(fake()->randomDigitNotNull())->create();
-
-    $image = Image::onlyTrashed()->get();
-
-    $response = get(route('api.image.index', $parameters));
-
-    $response->assertJson(
-        json_decode(
-            json_encode(
-                new ImageCollection($image, new Query($parameters))
-                    ->response()
-                    ->getData()
-            ),
-            true
-        )
-    );
-});
-
-test('deleted at filter', function (): void {
-    $deletedFilter = fake()->date();
-    $excludedDate = fake()->date();
-
-    $parameters = [
-        FilterParser::param() => [
-            ModelConstants::ATTRIBUTE_DELETED_AT => $deletedFilter,
-            TrashedCriteria::PARAM_VALUE => TrashedStatus::WITH->value,
-        ],
-        PagingParser::param() => [
-            OffsetCriteria::SIZE_PARAM => Criteria::MAX_RESULTS,
-        ],
-    ];
-
-    Date::withTestNow($deletedFilter, function (): void {
-        Image::factory()->trashed()->count(fake()->randomDigitNotNull())->create();
-    });
-
-    Date::withTestNow($excludedDate, function (): void {
-        Image::factory()->trashed()->count(fake()->randomDigitNotNull())->create();
-    });
-
-    $image = Image::withTrashed()->where(ModelConstants::ATTRIBUTE_DELETED_AT, $deletedFilter)->get();
 
     $response = get(route('api.image.index', $parameters));
 

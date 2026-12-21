@@ -4,14 +4,11 @@ declare(strict_types=1);
 
 namespace App\Models\Wiki;
 
-use App\Concerns\Models\SoftDeletes;
 use App\Concerns\Models\Submitable;
 use App\Contracts\Models\HasImages;
 use App\Contracts\Models\HasResources;
-use App\Contracts\Models\SoftDeletable;
 use App\Events\Wiki\Studio\StudioCreated;
 use App\Events\Wiki\Studio\StudioDeleted;
-use App\Events\Wiki\Studio\StudioRestored;
 use App\Events\Wiki\Studio\StudioUpdated;
 use App\Http\Resources\Pivot\Wiki\Resource\AnimeStudioJsonResource;
 use App\Models\BaseModel;
@@ -42,12 +39,11 @@ use RuntimeException;
  * @method static StudioFactory factory(...$parameters)
  */
 #[Table(Studio::TABLE, Studio::ATTRIBUTE_ID)]
-class Studio extends BaseModel implements Auditable, HasImages, HasResources, SoftDeletable
+class Studio extends BaseModel implements Auditable, HasImages, HasResources
 {
     use HasAudits;
     use HasFactory;
     use Searchable;
-    use SoftDeletes;
     use Submitable;
 
     final public const string TABLE = 'studios';
@@ -70,7 +66,6 @@ class Studio extends BaseModel implements Auditable, HasImages, HasResources, So
     protected $dispatchesEvents = [
         'created' => StudioCreated::class,
         'deleted' => StudioDeleted::class,
-        'restored' => StudioRestored::class,
         'updated' => StudioUpdated::class,
     ];
 

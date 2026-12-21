@@ -4,14 +4,11 @@ declare(strict_types=1);
 
 namespace App\Models\Wiki\Anime;
 
-use App\Concerns\Models\SoftDeletes;
 use App\Contracts\Http\Api\InteractsWithSchema;
-use App\Contracts\Models\SoftDeletable;
 use App\Enums\Models\Wiki\ThemeType;
 use App\Events\Wiki\Anime\Theme\ThemeCreated;
 use App\Events\Wiki\Anime\Theme\ThemeDeleted;
 use App\Events\Wiki\Anime\Theme\ThemeDeleting;
-use App\Events\Wiki\Anime\Theme\ThemeRestored;
 use App\Events\Wiki\Anime\Theme\ThemeUpdated;
 use App\Http\Api\Schema\Wiki\Anime\ThemeSchema;
 use App\Models\BaseModel;
@@ -58,12 +55,11 @@ use RuntimeException;
 #[ObservedBy(AnimeThemeObserver::class)]
 #[ScopedBy(WithoutInsertSongScope::class)]
 #[Table(AnimeTheme::TABLE, AnimeTheme::ATTRIBUTE_ID)]
-class AnimeTheme extends BaseModel implements Auditable, InteractsWithSchema, SoftDeletable
+class AnimeTheme extends BaseModel implements Auditable, InteractsWithSchema
 {
     use HasAudits;
     use HasFactory;
     use Searchable;
-    use SoftDeletes;
 
     final public const string TABLE = 'anime_themes';
 
@@ -98,7 +94,6 @@ class AnimeTheme extends BaseModel implements Auditable, InteractsWithSchema, So
         'created' => ThemeCreated::class,
         'deleted' => ThemeDeleted::class,
         'deleting' => ThemeDeleting::class,
-        'restored' => ThemeRestored::class,
         'updated' => ThemeUpdated::class,
     ];
 
@@ -155,6 +150,11 @@ class AnimeTheme extends BaseModel implements Auditable, InteractsWithSchema, So
             'typesense' => AnimeThemeTypesenseModel::toSearchableArray($this),
             default => throw new RuntimeException("Unsupported {$driver} search driver configured."),
         };
+    }
+
+    public function searchableAs(): string
+    {
+        return Config::get('scout.prefix').(Config::get('scout.driver') === 'typesense' ? 'themes' : $this->getTable());
     }
 
     public function getName(): string

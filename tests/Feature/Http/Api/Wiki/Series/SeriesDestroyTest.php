@@ -29,18 +29,6 @@ test('forbidden', function (): void {
     $response->assertForbidden();
 });
 
-test('trashed', function (): void {
-    $series = Series::factory()->trashed()->createOne();
-
-    $user = User::factory()->withPermissions(CrudPermission::DELETE->format(Series::class))->createOne();
-
-    Sanctum::actingAs($user);
-
-    $response = delete(route('api.series.destroy', ['series' => $series]));
-
-    $response->assertNotFound();
-});
-
 test('deleted', function (): void {
     $series = Series::factory()->createOne();
 
@@ -51,5 +39,5 @@ test('deleted', function (): void {
     $response = delete(route('api.series.destroy', ['series' => $series]));
 
     $response->assertOk();
-    $this->assertSoftDeleted($series);
+    $this->assertModelMissing($series);
 });
