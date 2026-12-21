@@ -28,11 +28,9 @@ class DestroyAction
     }
 
     /**
-     * Force delete model that doesn't apply soft deletes.
-     *
      * @param  TModel&Nameable  $model
      */
-    public function forceDelete(Model&Nameable $model): string
+    public function delete(Model&Nameable $model): string
     {
         $message = Str::of(Str::headline(class_basename($model)))
             ->append(' \'')

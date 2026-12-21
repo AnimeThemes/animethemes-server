@@ -5,7 +5,6 @@ declare(strict_types=1);
 use App\Constants\FeatureConstants;
 use App\Events\Wiki\Song\SongCreated;
 use App\Events\Wiki\Song\SongDeleted;
-use App\Events\Wiki\Song\SongRestored;
 use App\Events\Wiki\Song\SongUpdated;
 use App\Jobs\SendDiscordNotificationJob;
 use App\Models\Wiki\Song;
@@ -31,18 +30,6 @@ test('song deleted sends discord notification', function (): void {
     Event::fakeExcept(SongDeleted::class);
 
     $song->delete();
-
-    Bus::assertDispatched(SendDiscordNotificationJob::class);
-});
-
-test('song restored sends discord notification', function (): void {
-    $song = Song::factory()->createOne();
-
-    Feature::activate(FeatureConstants::ALLOW_DISCORD_NOTIFICATIONS);
-    Bus::fake(SendDiscordNotificationJob::class);
-    Event::fakeExcept(SongRestored::class);
-
-    $song->restore();
 
     Bus::assertDispatched(SendDiscordNotificationJob::class);
 });

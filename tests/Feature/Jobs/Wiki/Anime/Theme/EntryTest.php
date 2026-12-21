@@ -5,7 +5,6 @@ declare(strict_types=1);
 use App\Constants\FeatureConstants;
 use App\Events\Wiki\Entry\EntryCreated;
 use App\Events\Wiki\Entry\EntryDeleted;
-use App\Events\Wiki\Entry\EntryRestored;
 use App\Events\Wiki\Entry\EntryUpdated;
 use App\Jobs\SendDiscordNotificationJob;
 use App\Models\Wiki\Anime;
@@ -39,20 +38,6 @@ test('entry deleted sends discord notification', function (): void {
     Event::fakeExcept(EntryDeleted::class);
 
     $entry->delete();
-
-    Bus::assertDispatched(SendDiscordNotificationJob::class);
-});
-
-test('entry restored sends discord notification', function (): void {
-    $entry = Entry::factory()
-        ->for(Theme::factory()->for(Anime::factory()))
-        ->createOne();
-
-    Feature::activate(FeatureConstants::ALLOW_DISCORD_NOTIFICATIONS);
-    Bus::fake(SendDiscordNotificationJob::class);
-    Event::fakeExcept(EntryRestored::class);
-
-    $entry->restore();
 
     Bus::assertDispatched(SendDiscordNotificationJob::class);
 });

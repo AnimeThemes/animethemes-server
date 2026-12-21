@@ -25,7 +25,7 @@ class DeleteVideoBulkAction extends DeleteBulkAction
         $this->label(__('filament.actions.video.delete.name'));
         $this->icon(Heroicon::Trash);
 
-        $this->visible(Gate::allows('forceDeleteAny', Video::class));
+        $this->visible(Gate::allows('deleteAny', Video::class));
     }
 
     /**

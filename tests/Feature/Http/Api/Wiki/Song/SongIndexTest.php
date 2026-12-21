@@ -3,14 +3,11 @@
 declare(strict_types=1);
 
 use App\Concerns\Actions\Http\Api\SortsModels;
-use App\Constants\ModelConstants;
 use App\Contracts\Http\Api\Field\SortableField;
-use App\Enums\Http\Api\Filter\TrashedStatus;
 use App\Enums\Http\Api\Sort\Direction;
 use App\Enums\Models\Wiki\AnimeFormat;
 use App\Enums\Models\Wiki\AnimeSeason;
 use App\Enums\Models\Wiki\ThemeType;
-use App\Http\Api\Criteria\Filter\TrashedCriteria;
 use App\Http\Api\Criteria\Paging\Criteria;
 use App\Http\Api\Criteria\Paging\OffsetCriteria;
 use App\Http\Api\Field\Field;
@@ -235,134 +232,6 @@ test('updated at filter', function (): void {
         json_decode(
             json_encode(
                 new SongCollection($song, new Query($parameters))
-                    ->response()
-                    ->getData()
-            ),
-            true
-        )
-    );
-});
-
-test('without trashed filter', function (): void {
-    $parameters = [
-        FilterParser::param() => [
-            TrashedCriteria::PARAM_VALUE => TrashedStatus::WITHOUT->value,
-        ],
-        PagingParser::param() => [
-            OffsetCriteria::SIZE_PARAM => Criteria::MAX_RESULTS,
-        ],
-    ];
-
-    Song::factory()->count(fake()->randomDigitNotNull())->create();
-
-    Song::factory()->trashed()->count(fake()->randomDigitNotNull())->create();
-
-    $song = Song::withoutTrashed()->get();
-
-    $response = get(route('api.song.index', $parameters));
-
-    $response->assertJson(
-        json_decode(
-            json_encode(
-                new SongCollection($song, new Query($parameters))
-                    ->response()
-                    ->getData()
-            ),
-            true
-        )
-    );
-});
-
-test('with trashed filter', function (): void {
-    $parameters = [
-        FilterParser::param() => [
-            TrashedCriteria::PARAM_VALUE => TrashedStatus::WITH->value,
-        ],
-        PagingParser::param() => [
-            OffsetCriteria::SIZE_PARAM => Criteria::MAX_RESULTS,
-        ],
-    ];
-
-    Song::factory()->count(fake()->randomDigitNotNull())->create();
-
-    Song::factory()->trashed()->count(fake()->randomDigitNotNull())->create();
-
-    $song = Song::withTrashed()->get();
-
-    $response = get(route('api.song.index', $parameters));
-
-    $response->assertJson(
-        json_decode(
-            json_encode(
-                new SongCollection($song, new Query($parameters))
-                    ->response()
-                    ->getData()
-            ),
-            true
-        )
-    );
-});
-
-test('only trashed filter', function (): void {
-    $parameters = [
-        FilterParser::param() => [
-            TrashedCriteria::PARAM_VALUE => TrashedStatus::ONLY->value,
-        ],
-        PagingParser::param() => [
-            OffsetCriteria::SIZE_PARAM => Criteria::MAX_RESULTS,
-        ],
-    ];
-
-    Song::factory()->count(fake()->randomDigitNotNull())->create();
-
-    Song::factory()->trashed()->count(fake()->randomDigitNotNull())->create();
-
-    $song = Song::onlyTrashed()->get();
-
-    $response = get(route('api.song.index', $parameters));
-
-    $response->assertJson(
-        json_decode(
-            json_encode(
-                new SongCollection($song, new Query($parameters))
-                    ->response()
-                    ->getData()
-            ),
-            true
-        )
-    );
-});
-
-test('deleted at filter', function (): void {
-    $deletedFilter = fake()->date();
-    $excludedDate = fake()->date();
-
-    $parameters = [
-        FilterParser::param() => [
-            ModelConstants::ATTRIBUTE_DELETED_AT => $deletedFilter,
-            TrashedCriteria::PARAM_VALUE => TrashedStatus::WITH->value,
-        ],
-        PagingParser::param() => [
-            OffsetCriteria::SIZE_PARAM => Criteria::MAX_RESULTS,
-        ],
-    ];
-
-    Date::withTestNow($deletedFilter, function (): void {
-        Song::factory()->trashed()->count(fake()->randomDigitNotNull())->create();
-    });
-
-    Date::withTestNow($excludedDate, function (): void {
-        Song::factory()->trashed()->count(fake()->randomDigitNotNull())->create();
-    });
-
-    $songs = Song::withTrashed()->where(ModelConstants::ATTRIBUTE_DELETED_AT, $deletedFilter)->get();
-
-    $response = get(route('api.song.index', $parameters));
-
-    $response->assertJson(
-        json_decode(
-            json_encode(
-                new SongCollection($songs, new Query($parameters))
                     ->response()
                     ->getData()
             ),

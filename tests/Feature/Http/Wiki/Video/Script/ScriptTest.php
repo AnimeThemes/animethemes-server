@@ -48,16 +48,6 @@ test('video streaming permitted for bypass', function (): void {
     $response->assertDownload($script->path);
 });
 
-test('cannot stream soft deleted video', function (): void {
-    Feature::activate(AllowScriptDownloading::class);
-
-    $script = VideoScript::factory()->trashed()->createOne();
-
-    $response = get(route('videoscript.show', ['videoscript' => $script]));
-
-    $response->assertNotFound();
-});
-
 test('downloaded through response', function (): void {
     Feature::activate(AllowScriptDownloading::class);
 

@@ -54,29 +54,6 @@ test('forbidden', function (): void {
     $response->assertForbidden();
 });
 
-test('trashed', function (): void {
-    $video = Video::factory()->trashed()->createOne();
-
-    $overlap = Arr::random(VideoOverlap::cases());
-    $source = Arr::random(VideoSource::cases());
-
-    $parameters = array_merge(
-        Video::factory()->raw(),
-        [
-            Video::ATTRIBUTE_OVERLAP => $overlap->localize(),
-            Video::ATTRIBUTE_SOURCE => $source->localize(),
-        ]
-    );
-
-    $user = User::factory()->withPermissions(CrudPermission::UPDATE->format(Video::class))->createOne();
-
-    Sanctum::actingAs($user);
-
-    $response = put(route('api.video.update', ['video' => $video] + $parameters));
-
-    $response->assertNotFound();
-});
-
 test('update', function (): void {
     $video = Video::factory()->createOne();
 

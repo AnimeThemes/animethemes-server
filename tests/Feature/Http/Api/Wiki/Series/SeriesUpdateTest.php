@@ -33,20 +33,6 @@ test('forbidden', function (): void {
     $response->assertForbidden();
 });
 
-test('trashed', function (): void {
-    $series = Series::factory()->trashed()->createOne();
-
-    $parameters = Series::factory()->raw();
-
-    $user = User::factory()->withPermissions(CrudPermission::UPDATE->format(Series::class))->createOne();
-
-    Sanctum::actingAs($user);
-
-    $response = put(route('api.series.update', ['series' => $series] + $parameters));
-
-    $response->assertNotFound();
-});
-
 test('update', function (): void {
     $series = Series::factory()->createOne();
 

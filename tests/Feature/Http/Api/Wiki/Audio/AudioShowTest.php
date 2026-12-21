@@ -34,23 +34,6 @@ test('default', function (): void {
     );
 });
 
-test('soft delete', function (): void {
-    $audio = Audio::factory()->trashed()->createOne();
-
-    $response = get(route('api.audio.show', ['audio' => $audio]));
-
-    $response->assertJson(
-        json_decode(
-            json_encode(
-                new AudioJsonResource($audio, new Query())
-                    ->response()
-                    ->getData()
-            ),
-            true
-        )
-    );
-});
-
 test('allowed include paths', function (): void {
     $schema = new AudioSchema();
 

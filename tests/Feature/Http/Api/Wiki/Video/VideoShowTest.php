@@ -46,23 +46,6 @@ test('default', function (): void {
     );
 });
 
-test('soft delete', function (): void {
-    $video = Video::factory()->trashed()->createOne();
-
-    $response = get(route('api.video.show', ['video' => $video]));
-
-    $response->assertJson(
-        json_decode(
-            json_encode(
-                new VideoJsonResource($video, new Query())
-                    ->response()
-                    ->getData()
-            ),
-            true
-        )
-    );
-});
-
 test('allowed include paths', function (): void {
     $schema = new VideoSchema();
 

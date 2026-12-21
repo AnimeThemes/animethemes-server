@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 use App\Events\Wiki\Video\Script\VideoScriptCreated;
 use App\Events\Wiki\Video\Script\VideoScriptDeleted;
-use App\Events\Wiki\Video\Script\VideoScriptRestored;
 use App\Events\Wiki\Video\Script\VideoScriptUpdated;
 use App\Models\Wiki\Video\VideoScript;
 use Illuminate\Support\Arr;
@@ -22,22 +21,6 @@ test('video script deleted event dispatched', function (): void {
     $script->delete();
 
     Event::assertDispatched(VideoScriptDeleted::class);
-});
-
-test('video script restored event dispatched', function (): void {
-    $script = VideoScript::factory()->createOne();
-
-    $script->restore();
-
-    Event::assertDispatched(VideoScriptRestored::class);
-});
-
-test('video script restores quietly', function (): void {
-    $script = VideoScript::factory()->createOne();
-
-    $script->restore();
-
-    Event::assertNotDispatched(VideoScriptUpdated::class);
 });
 
 test('video script updated event dispatched', function (): void {

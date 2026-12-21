@@ -4,16 +4,13 @@ declare(strict_types=1);
 
 namespace App\Models\Wiki;
 
-use App\Concerns\Models\SoftDeletes;
-use App\Contracts\Models\SoftDeletable;
 use App\Contracts\Models\Streamable;
 use App\Enums\Models\List\PlaylistVisibility;
 use App\Enums\Models\Wiki\VideoOverlap;
 use App\Enums\Models\Wiki\VideoSource;
 use App\Events\Wiki\Video\VideoCreated;
 use App\Events\Wiki\Video\VideoDeleted;
-use App\Events\Wiki\Video\VideoForceDeleting;
-use App\Events\Wiki\Video\VideoRestored;
+use App\Events\Wiki\Video\VideoDeleting;
 use App\Events\Wiki\Video\VideoUpdated;
 use App\Http\Resources\Pivot\Wiki\Resource\EntryVideoJsonResource;
 use App\Models\BaseModel;
@@ -70,12 +67,11 @@ use RuntimeException;
     Video::ATTRIBUTE_TAGS,
 ])]
 #[Table(Video::TABLE, Video::ATTRIBUTE_ID)]
-class Video extends BaseModel implements Auditable, SoftDeletable, Streamable
+class Video extends BaseModel implements Auditable, Streamable
 {
     use HasAudits;
     use HasFactory;
     use Searchable;
-    use SoftDeletes;
 
     final public const string TABLE = 'videos';
 
@@ -141,8 +137,7 @@ class Video extends BaseModel implements Auditable, SoftDeletable, Streamable
     protected $dispatchesEvents = [
         'created' => VideoCreated::class,
         'deleted' => VideoDeleted::class,
-        'forceDeleting' => VideoForceDeleting::class,
-        'restored' => VideoRestored::class,
+        'deleting' => VideoDeleting::class,
         'updated' => VideoUpdated::class,
     ];
 

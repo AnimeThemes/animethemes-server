@@ -39,23 +39,6 @@ test('forbidden', function (): void {
     $response->assertForbidden();
 });
 
-test('trashed', function (): void {
-    $entry = Entry::factory()
-        ->trashed()
-        ->for(Theme::factory()->for(Anime::factory()))
-        ->createOne();
-
-    $parameters = Entry::factory()->raw();
-
-    $user = User::factory()->withPermissions(CrudPermission::UPDATE->format(Entry::class))->createOne();
-
-    Sanctum::actingAs($user);
-
-    $response = put(route('api.animethemeentry.update', ['animethemeentry' => $entry] + $parameters));
-
-    $response->assertNotFound();
-});
-
 test('update', function (): void {
     $entry = Entry::factory()
         ->for(Theme::factory()->for(Anime::factory()))

@@ -5,7 +5,6 @@ declare(strict_types=1);
 use App\Constants\FeatureConstants;
 use App\Events\Wiki\Audio\AudioCreated;
 use App\Events\Wiki\Audio\AudioDeleted;
-use App\Events\Wiki\Audio\AudioRestored;
 use App\Events\Wiki\Audio\AudioUpdated;
 use App\Jobs\SendDiscordNotificationJob;
 use App\Models\Wiki\Audio;
@@ -31,18 +30,6 @@ test('audio deleted sends discord notification', function (): void {
     Event::fakeExcept(AudioDeleted::class);
 
     $audio->delete();
-
-    Bus::assertDispatched(SendDiscordNotificationJob::class);
-});
-
-test('audio restored sends discord notification', function (): void {
-    $audio = Audio::factory()->createOne();
-
-    Feature::activate(FeatureConstants::ALLOW_DISCORD_NOTIFICATIONS);
-    Bus::fake(SendDiscordNotificationJob::class);
-    Event::fakeExcept(AudioRestored::class);
-
-    $audio->restore();
 
     Bus::assertDispatched(SendDiscordNotificationJob::class);
 });

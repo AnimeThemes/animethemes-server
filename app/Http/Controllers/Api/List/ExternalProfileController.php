@@ -34,7 +34,7 @@ class ExternalProfileController extends BaseController
 
         $this->middleware(EnabledOnlyOnLocalhost::class);
         $this->middleware(EnsureFeaturesAreActive::using(AllowExternalProfileManagement::class))->except(['index', 'show']);
-        $this->middleware(UserExceedsExternalProfileLimit::class)->only(['store', 'restore']);
+        $this->middleware(UserExceedsExternalProfileLimit::class)->only('store');
     }
 
     public function index(IndexRequest $request, IndexAction $action): ExternalProfileCollection
@@ -88,7 +88,7 @@ class ExternalProfileController extends BaseController
 
     public function destroy(ExternalProfile $externalprofile, DestroyAction $action): JsonResponse
     {
-        $message = $action->forceDelete($externalprofile);
+        $message = $action->delete($externalprofile);
 
         return new JsonResponse([
             'message' => $message,

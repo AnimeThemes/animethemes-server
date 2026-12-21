@@ -4,15 +4,12 @@ declare(strict_types=1);
 
 namespace App\Models\Wiki;
 
-use App\Concerns\Models\SoftDeletes;
 use App\Contracts\Models\HasImages;
 use App\Contracts\Models\Nameable;
-use App\Contracts\Models\SoftDeletable;
 use App\Enums\Models\Wiki\ImageFacet;
 use App\Events\Wiki\Image\ImageCreated;
 use App\Events\Wiki\Image\ImageDeleted;
-use App\Events\Wiki\Image\ImageForceDeleting;
-use App\Events\Wiki\Image\ImageRestored;
+use App\Events\Wiki\Image\ImageDeleting;
 use App\Events\Wiki\Image\ImageUpdated;
 use App\Models\BaseModel;
 use App\Models\List\Playlist;
@@ -50,11 +47,10 @@ use OwenIt\Auditing\Contracts\Auditable;
  */
 #[Appends([Image::ATTRIBUTE_LINK])]
 #[Table(Image::TABLE, Image::ATTRIBUTE_ID)]
-class Image extends BaseModel implements Auditable, SoftDeletable
+class Image extends BaseModel implements Auditable
 {
     use HasAudits;
     use HasFactory;
-    use SoftDeletes;
 
     final public const string TABLE = 'images';
 
@@ -104,8 +100,7 @@ class Image extends BaseModel implements Auditable, SoftDeletable
     protected $dispatchesEvents = [
         'created' => ImageCreated::class,
         'deleted' => ImageDeleted::class,
-        'forceDeleting' => ImageForceDeleting::class,
-        'restored' => ImageRestored::class,
+        'deleting' => ImageDeleting::class,
         'updated' => ImageUpdated::class,
     ];
 

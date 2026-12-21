@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 use App\Events\Wiki\Song\SongCreated;
 use App\Events\Wiki\Song\SongDeleted;
-use App\Events\Wiki\Song\SongRestored;
 use App\Events\Wiki\Song\SongUpdated;
 use App\Models\Wiki\Song;
 use Illuminate\Support\Arr;
@@ -22,22 +21,6 @@ test('song deleted event dispatched', function (): void {
     $song->delete();
 
     Event::assertDispatched(SongDeleted::class);
-});
-
-test('song restored event dispatched', function (): void {
-    $song = Song::factory()->createOne();
-
-    $song->restore();
-
-    Event::assertDispatched(SongRestored::class);
-});
-
-test('song restores quietly', function (): void {
-    $song = Song::factory()->createOne();
-
-    $song->restore();
-
-    Event::assertNotDispatched(SongUpdated::class);
 });
 
 test('song updated event dispatched', function (): void {

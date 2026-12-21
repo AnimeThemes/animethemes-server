@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\Wiki;
 
 use App\Actions\Http\Api\DestroyAction;
-use App\Actions\Http\Api\ForceDeleteAction;
 use App\Actions\Http\Api\IndexAction;
-use App\Actions\Http\Api\RestoreAction;
 use App\Actions\Http\Api\ShowAction;
 use App\Actions\Http\Api\StoreAction;
 use App\Actions\Http\Api\UpdateAction;
@@ -66,23 +64,9 @@ class VideoController extends BaseController
         return new VideoJsonResource($updated, new Query());
     }
 
-    public function destroy(Video $video, DestroyAction $action): VideoJsonResource
+    public function destroy(Video $video, DestroyAction $action): JsonResponse
     {
-        $deleted = $action->destroy($video);
-
-        return new VideoJsonResource($deleted, new Query());
-    }
-
-    public function restore(Video $video, RestoreAction $action): VideoJsonResource
-    {
-        $restored = $action->restore($video);
-
-        return new VideoJsonResource($restored, new Query());
-    }
-
-    public function forceDelete(Video $video, ForceDeleteAction $action): JsonResponse
-    {
-        $message = $action->forceDelete($video);
+        $message = $action->delete($video);
 
         return new JsonResponse([
             'message' => $message,

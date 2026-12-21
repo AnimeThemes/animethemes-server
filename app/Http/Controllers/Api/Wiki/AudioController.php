@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\Wiki;
 
 use App\Actions\Http\Api\DestroyAction;
-use App\Actions\Http\Api\ForceDeleteAction;
 use App\Actions\Http\Api\IndexAction;
-use App\Actions\Http\Api\RestoreAction;
 use App\Actions\Http\Api\ShowAction;
 use App\Actions\Http\Api\StoreAction;
 use App\Actions\Http\Api\UpdateAction;
@@ -64,23 +62,9 @@ class AudioController extends BaseController
         return new AudioJsonResource($updated, new Query());
     }
 
-    public function destroy(Audio $audio, DestroyAction $action): AudioJsonResource
+    public function destroy(Audio $audio, DestroyAction $action): JsonResponse
     {
-        $deleted = $action->destroy($audio);
-
-        return new AudioJsonResource($deleted, new Query());
-    }
-
-    public function restore(Audio $audio, RestoreAction $action): AudioJsonResource
-    {
-        $restored = $action->restore($audio);
-
-        return new AudioJsonResource($restored, new Query());
-    }
-
-    public function forceDelete(Audio $audio, ForceDeleteAction $action): JsonResponse
-    {
-        $message = $action->forceDelete($audio);
+        $message = $action->delete($audio);
 
         return new JsonResponse([
             'message' => $message,

@@ -49,25 +49,6 @@ test('default', function (): void {
     );
 });
 
-test('soft delete', function (): void {
-    $anime = Anime::factory()->trashed()->createOne();
-
-    $anime->unsetRelations();
-
-    $response = get(route('api.anime.show', ['anime' => $anime]));
-
-    $response->assertJson(
-        json_decode(
-            json_encode(
-                new AnimeJsonResource($anime, new Query())
-                    ->response()
-                    ->getData()
-            ),
-            true
-        )
-    );
-});
-
 test('allowed include paths', function (): void {
     $schema = new AnimeSchema();
 

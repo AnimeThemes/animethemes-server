@@ -49,25 +49,6 @@ test('default', function (): void {
     );
 });
 
-test('soft delete', function (): void {
-    $artist = Artist::factory()->trashed()->createOne();
-
-    $artist->unsetRelations();
-
-    $response = get(route('api.artist.show', ['artist' => $artist]));
-
-    $response->assertJson(
-        json_decode(
-            json_encode(
-                new ArtistJsonResource($artist, new Query())
-                    ->response()
-                    ->getData()
-            ),
-            true
-        )
-    );
-});
-
 test('allowed include paths', function (): void {
     $schema = new ArtistSchema();
 

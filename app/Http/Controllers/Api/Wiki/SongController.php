@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\Wiki;
 
 use App\Actions\Http\Api\DestroyAction;
-use App\Actions\Http\Api\ForceDeleteAction;
 use App\Actions\Http\Api\IndexAction;
-use App\Actions\Http\Api\RestoreAction;
 use App\Actions\Http\Api\ShowAction;
 use App\Actions\Http\Api\StoreAction;
 use App\Actions\Http\Api\UpdateAction;
@@ -66,23 +64,9 @@ class SongController extends BaseController
         return new SongJsonResource($updated, new Query());
     }
 
-    public function destroy(Song $song, DestroyAction $action): SongJsonResource
+    public function destroy(Song $song, DestroyAction $action): JsonResponse
     {
-        $deleted = $action->destroy($song);
-
-        return new SongJsonResource($deleted, new Query());
-    }
-
-    public function restore(Song $song, RestoreAction $action): SongJsonResource
-    {
-        $restored = $action->restore($song);
-
-        return new SongJsonResource($restored, new Query());
-    }
-
-    public function forceDelete(Song $song, ForceDeleteAction $action): JsonResponse
-    {
-        $message = $action->forceDelete($song);
+        $message = $action->delete($song);
 
         return new JsonResponse([
             'message' => $message,

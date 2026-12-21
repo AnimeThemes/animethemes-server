@@ -3,7 +3,6 @@
 declare(strict_types=1);
 
 use App\Http\Api\Criteria\Filter\HasCriteria;
-use App\Http\Api\Criteria\Filter\TrashedCriteria;
 use App\Http\Api\Criteria\Filter\WhereCriteria;
 use App\Http\Api\Criteria\Filter\WhereInCriteria;
 use App\Http\Api\Parser\FilterParser;
@@ -18,18 +17,6 @@ test('no criteria by default', function (): void {
     $parameters = [];
 
     expect(FilterParser::parse($parameters))->toBeEmpty();
-});
-
-test('parse trashed criteria', function (): void {
-    $parameters = [
-        FilterParser::param() => [
-            TrashedCriteria::PARAM_VALUE => fake()->word(),
-        ],
-    ];
-
-    $criteria = FilterParser::parse($parameters)[0];
-
-    expect($criteria)->toBeInstanceOf(TrashedCriteria::class);
 });
 
 test('parse where in criteria', function (): void {

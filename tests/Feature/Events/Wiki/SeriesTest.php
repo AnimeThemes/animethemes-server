@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 use App\Events\Wiki\Series\SeriesCreated;
 use App\Events\Wiki\Series\SeriesDeleted;
-use App\Events\Wiki\Series\SeriesRestored;
 use App\Events\Wiki\Series\SeriesUpdated;
 use App\Models\Wiki\Series;
 use Illuminate\Support\Arr;
@@ -22,22 +21,6 @@ test('series deleted event dispatched', function (): void {
     $series->delete();
 
     Event::assertDispatched(SeriesDeleted::class);
-});
-
-test('series restored event dispatched', function (): void {
-    $series = Series::factory()->createOne();
-
-    $series->restore();
-
-    Event::assertDispatched(SeriesRestored::class);
-});
-
-test('series restores quietly', function (): void {
-    $series = Series::factory()->createOne();
-
-    $series->restore();
-
-    Event::assertNotDispatched(SeriesUpdated::class);
 });
 
 test('series updated event dispatched', function (): void {

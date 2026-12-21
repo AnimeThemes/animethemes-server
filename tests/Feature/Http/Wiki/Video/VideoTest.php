@@ -39,18 +39,6 @@ test('video streaming not allowed forbidden', function (): void {
     $response->assertForbidden();
 });
 
-test('cannot stream soft deleted video', function (): void {
-    Storage::fake(Config::get(VideoConstants::DEFAULT_DISK_QUALIFIED));
-
-    Feature::activate(AllowVideoStreams::class);
-
-    $video = Video::factory()->trashed()->createOne();
-
-    $response = get(route('video.show', ['video' => $video]));
-
-    $response->assertNotFound();
-});
-
 test('video streaming permitted for bypass', function (): void {
     Storage::fake(Config::get(VideoConstants::DEFAULT_DISK_QUALIFIED));
 

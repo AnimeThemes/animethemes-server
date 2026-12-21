@@ -3,15 +3,12 @@
 declare(strict_types=1);
 
 use App\Concerns\Actions\Http\Api\SortsModels;
-use App\Constants\ModelConstants;
 use App\Contracts\Http\Api\Field\SortableField;
-use App\Enums\Http\Api\Filter\TrashedStatus;
 use App\Enums\Http\Api\Sort\Direction;
 use App\Enums\Models\Wiki\AnimeFormat;
 use App\Enums\Models\Wiki\AnimeSeason;
 use App\Enums\Models\Wiki\ImageFacet;
 use App\Enums\Models\Wiki\ResourceSite;
-use App\Http\Api\Criteria\Filter\TrashedCriteria;
 use App\Http\Api\Criteria\Paging\Criteria;
 use App\Http\Api\Criteria\Paging\OffsetCriteria;
 use App\Http\Api\Field\Field;
@@ -227,134 +224,6 @@ test('updated at filter', function (): void {
     });
 
     $studio = Studio::query()->where(BaseModel::ATTRIBUTE_UPDATED_AT, $updatedFilter)->get();
-
-    $response = get(route('api.studio.index', $parameters));
-
-    $response->assertJson(
-        json_decode(
-            json_encode(
-                new StudioCollection($studio, new Query($parameters))
-                    ->response()
-                    ->getData()
-            ),
-            true
-        )
-    );
-});
-
-test('without trashed filter', function (): void {
-    $parameters = [
-        FilterParser::param() => [
-            TrashedCriteria::PARAM_VALUE => TrashedStatus::WITHOUT->value,
-        ],
-        PagingParser::param() => [
-            OffsetCriteria::SIZE_PARAM => Criteria::MAX_RESULTS,
-        ],
-    ];
-
-    Studio::factory()->count(fake()->randomDigitNotNull())->create();
-
-    Studio::factory()->trashed()->count(fake()->randomDigitNotNull())->create();
-
-    $studio = Studio::withoutTrashed()->get();
-
-    $response = get(route('api.studio.index', $parameters));
-
-    $response->assertJson(
-        json_decode(
-            json_encode(
-                new StudioCollection($studio, new Query($parameters))
-                    ->response()
-                    ->getData()
-            ),
-            true
-        )
-    );
-});
-
-test('with trashed filter', function (): void {
-    $parameters = [
-        FilterParser::param() => [
-            TrashedCriteria::PARAM_VALUE => TrashedStatus::WITH->value,
-        ],
-        PagingParser::param() => [
-            OffsetCriteria::SIZE_PARAM => Criteria::MAX_RESULTS,
-        ],
-    ];
-
-    Studio::factory()->count(fake()->randomDigitNotNull())->create();
-
-    Studio::factory()->trashed()->count(fake()->randomDigitNotNull())->create();
-
-    $studio = Studio::withTrashed()->get();
-
-    $response = get(route('api.studio.index', $parameters));
-
-    $response->assertJson(
-        json_decode(
-            json_encode(
-                new StudioCollection($studio, new Query($parameters))
-                    ->response()
-                    ->getData()
-            ),
-            true
-        )
-    );
-});
-
-test('only trashed filter', function (): void {
-    $parameters = [
-        FilterParser::param() => [
-            TrashedCriteria::PARAM_VALUE => TrashedStatus::ONLY->value,
-        ],
-        PagingParser::param() => [
-            OffsetCriteria::SIZE_PARAM => Criteria::MAX_RESULTS,
-        ],
-    ];
-
-    Studio::factory()->count(fake()->randomDigitNotNull())->create();
-
-    Studio::factory()->trashed()->count(fake()->randomDigitNotNull())->create();
-
-    $studio = Studio::onlyTrashed()->get();
-
-    $response = get(route('api.studio.index', $parameters));
-
-    $response->assertJson(
-        json_decode(
-            json_encode(
-                new StudioCollection($studio, new Query($parameters))
-                    ->response()
-                    ->getData()
-            ),
-            true
-        )
-    );
-});
-
-test('deleted at filter', function (): void {
-    $deletedFilter = fake()->date();
-    $excludedDate = fake()->date();
-
-    $parameters = [
-        FilterParser::param() => [
-            ModelConstants::ATTRIBUTE_DELETED_AT => $deletedFilter,
-            TrashedCriteria::PARAM_VALUE => TrashedStatus::WITH->value,
-        ],
-        PagingParser::param() => [
-            OffsetCriteria::SIZE_PARAM => Criteria::MAX_RESULTS,
-        ],
-    ];
-
-    Date::withTestNow($deletedFilter, function (): void {
-        Studio::factory()->trashed()->count(fake()->randomDigitNotNull())->create();
-    });
-
-    Date::withTestNow($excludedDate, function (): void {
-        Studio::factory()->trashed()->count(fake()->randomDigitNotNull())->create();
-    });
-
-    $studio = Studio::withTrashed()->where(ModelConstants::ATTRIBUTE_DELETED_AT, $deletedFilter)->get();
 
     $response = get(route('api.studio.index', $parameters));
 

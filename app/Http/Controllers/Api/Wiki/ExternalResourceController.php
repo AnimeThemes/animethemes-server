@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\Wiki;
 
 use App\Actions\Http\Api\DestroyAction;
-use App\Actions\Http\Api\ForceDeleteAction;
 use App\Actions\Http\Api\IndexAction;
-use App\Actions\Http\Api\RestoreAction;
 use App\Actions\Http\Api\ShowAction;
 use App\Actions\Http\Api\StoreAction;
 use App\Actions\Http\Api\UpdateAction;
@@ -64,23 +62,9 @@ class ExternalResourceController extends BaseController
         return new ExternalResourceJsonResource($updated, new Query());
     }
 
-    public function destroy(ExternalResource $resource, DestroyAction $action): ExternalResourceJsonResource
+    public function destroy(ExternalResource $resource, DestroyAction $action): JsonResponse
     {
-        $deleted = $action->destroy($resource);
-
-        return new ExternalResourceJsonResource($deleted, new Query());
-    }
-
-    public function restore(ExternalResource $resource, RestoreAction $action): ExternalResourceJsonResource
-    {
-        $restored = $action->restore($resource);
-
-        return new ExternalResourceJsonResource($restored, new Query());
-    }
-
-    public function forceDelete(ExternalResource $resource, ForceDeleteAction $action): JsonResponse
-    {
-        $message = $action->forceDelete($resource);
+        $message = $action->delete($resource);
 
         return new JsonResponse([
             'message' => $message,

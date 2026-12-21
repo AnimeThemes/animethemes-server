@@ -7,6 +7,7 @@ use App\Models\List\Playlist;
 use App\Models\Wiki\Anime;
 use App\Models\Wiki\Artist;
 use App\Models\Wiki\Entry;
+use App\Models\Wiki\Group;
 use App\Models\Wiki\Series;
 use App\Models\Wiki\Song;
 use App\Models\Wiki\Studio;
@@ -211,72 +212,84 @@ return [
                 'collection-schema' => [
                     'fields' => [
                         [
-                            'name' => 'id',
-                            'type' => 'string',
-                        ],
-                        [
                             'name' => 'name',
                             'type' => 'string',
+                            'facet' => false,
+                            'optional' => false,
                             'sort' => true,
                         ],
                         [
                             'name' => 'created_at',
                             'type' => 'int64',
+                            'facet' => false,
+                            'optional' => false,
                             'sort' => true,
                         ],
                     ],
                 ],
                 'search-parameters' => [
                     'query_by' => 'name',
+                    'query_by_weights' => '10',
                 ],
             ],
             Anime::class => [
                 'collection-schema' => [
                     'fields' => [
                         [
-                            'name' => 'id',
-                            'type' => 'string',
-                        ],
-                        [
-                            'name' => 'format',
-                            'type' => 'int32',
-                            'optional' => true,
-                        ],
-                        [
                             'name' => 'title',
                             'type' => 'string',
+                            'facet' => true,
+                            'optional' => false,
                             'sort' => true,
                         ],
                         [
                             'name' => 'title_english',
                             'type' => 'string',
+                            'facet' => false,
                             'optional' => true,
+                            'sort' => false,
                         ],
                         [
                             'name' => 'title_native',
                             'type' => 'string',
+                            'facet' => false,
                             'optional' => true,
+                            'sort' => false,
+                        ],
+                        [
+                            'name' => 'format',
+                            'type' => 'int64',
+                            'facet' => true,
+                            'optional' => true,
+                            'sort' => false,
                         ],
                         [
                             'name' => 'season',
-                            'type' => 'int32',
+                            'type' => 'int64',
+                            'facet' => true,
                             'optional' => true,
                             'sort' => true,
                         ],
                         [
                             'name' => 'year',
-                            'type' => 'int32',
+                            'type' => 'int64',
+                            'facet' => true,
                             'optional' => true,
                             'sort' => true,
                         ],
                         [
                             'name' => 'created_at',
                             'type' => 'int64',
+                            'facet' => false,
+                            'optional' => false,
                             'sort' => true,
                         ],
                         [
                             'name' => 'synonyms',
-                            'type' => 'string[]',
+                            'type' => 'string',
+                            'facet' => false,
+                            'optional' => false,
+                            'sort' => false,
                         ],
                     ],
                 ],
@@ -287,183 +300,282 @@ return [
             ],
             Theme::class => [
                 'collection-schema' => [
-                    'enable_nested_fields' => true,
                     'fields' => [
                         [
-                            'name' => 'id',
-                            'type' => 'string',
-                        ],
-                        [
-                            'name' => 'created_at',
-                            'type' => 'int64',
-                        ],
-                        [
                             'name' => 'type',
-                            'type' => 'int32',
-                        ],
-                        [
-                            'name' => 'sequence',
-                            'type' => 'int32',
-                            'optional' => true,
+                            'type' => 'int64',
+                            'facet' => true,
+                            'optional' => false,
+                            'sort' => false,
                         ],
                         [
                             'name' => 'type_sequence',
                             'type' => 'string',
+                            'facet' => false,
+                            'optional' => false,
+                            'sort' => false,
                         ],
                         [
-                            'name' => 'anime',
-                            'type' => 'object',
-                        ],
-                        [
-                            'name' => 'song',
-                            'type' => 'object',
-                            'optional' => true,
-                        ],
-                        [
-                            'name' => 'song.title',
+                            'name' => 'anime_title',
                             'type' => 'string',
+                            'facet' => false,
+                            'optional' => false,
+                            'sort' => true,
+                        ],
+                        [
+                            'name' => 'anime_title_english',
+                            'type' => 'string',
+                            'facet' => false,
+                            'optional' => true,
+                            'sort' => false,
+                        ],
+                        [
+                            'name' => 'anime_title_native',
+                            'type' => 'string',
+                            'facet' => false,
+                            'optional' => true,
+                            'sort' => false,
+                        ],
+                        [
+                            'name' => 'anime_synonyms',
+                            'type' => 'string',
+                            'facet' => false,
+                            'optional' => false,
+                            'sort' => false,
+                        ],
+                        [
+                            'name' => 'anime_year',
+                            'type' => 'int64',
+                            'facet' => false,
+                            'optional' => true,
+                            'sort' => true,
+                        ],
+                        [
+                            'name' => 'anime_season',
+                            'type' => 'int64',
+                            'facet' => false,
                             'optional' => true,
                             'sort' => true,
                         ],
                         [
                             'name' => 'song_title',
                             'type' => 'string',
+                            'facet' => true,
                             'optional' => true,
+                            'sort' => true,
+                        ],
+                        [
+                            'name' => 'song_title_native',
+                            'type' => 'string',
+                            'facet' => false,
+                            'optional' => true,
+                            'sort' => false,
+                        ],
+                        [
+                            'name' => 'created_at',
+                            'type' => 'int64',
+                            'facet' => false,
+                            'optional' => false,
                             'sort' => true,
                         ],
                     ],
                 ],
                 'search-parameters' => [
-                    'query_by' => implode(',', [
-                        'song.title',
-                        'song.title_native',
-                        'anime.title',
-                        'anime.title_english',
-                        'anime.title_native',
-                        'anime.synonyms',
-                        'type_sequence',
-                    ]),
-                    'query_by_weights' => '10,8,6,5,5,4,4',
+                    'query_by' => 'song_title,song_title_native,type_sequence,anime_title,anime_title_english,anime_title_native,anime_synonyms',
+                    'query_by_weights' => '10,8,6,6,5,5,4',
                 ],
             ],
             Entry::class => [
                 'collection-schema' => [
-                    'enable_nested_fields' => true,
                     'fields' => [
-                        [
-                            'name' => 'id',
-                            'type' => 'string',
-                        ],
-                        [
-                            'name' => 'created_at',
-                            'type' => 'int64',
-                        ],
                         [
                             'name' => 'version',
                             'type' => 'string',
+                            'facet' => false,
+                            'optional' => false,
+                            'sort' => false,
                         ],
                         [
                             'name' => 'type_sequence_version',
                             'type' => 'string',
+                            'facet' => false,
+                            'optional' => false,
+                            'sort' => false,
                         ],
                         [
-                            'name' => 'theme',
-                            'type' => 'object',
+                            'name' => 'song_title',
+                            'type' => 'string',
+                            'facet' => false,
+                            'optional' => true,
+                            'sort' => false,
+                        ],
+                        [
+                            'name' => 'song_title_native',
+                            'type' => 'string',
+                            'facet' => false,
+                            'optional' => true,
+                            'sort' => false,
+                        ],
+                        [
+                            'name' => 'anime_title',
+                            'type' => 'string',
+                            'facet' => false,
+                            'optional' => false,
+                            'sort' => false,
+                        ],
+                        [
+                            'name' => 'anime_title_english',
+                            'type' => 'string',
+                            'facet' => false,
+                            'optional' => true,
+                            'sort' => false,
+                        ],
+                        [
+                            'name' => 'anime_title_native',
+                            'type' => 'string',
+                            'facet' => false,
+                            'optional' => true,
+                            'sort' => false,
+                        ],
+                        [
+                            'name' => 'anime_synonyms',
+                            'type' => 'string',
+                            'facet' => false,
+                            'optional' => false,
+                            'sort' => false,
+                        ],
+                        [
+                            'name' => 'created_at',
+                            'type' => 'int64',
+                            'facet' => false,
+                            'optional' => false,
+                            'sort' => true,
                         ],
                     ],
                 ],
                 'search-parameters' => [
-                    'query_by' => implode(',', [
-                        'theme.song.title',
-                        'theme.song.title_native',
-                        'theme.anime.title',
-                        'theme.anime.title_english',
-                        'theme.anime.title_native',
-                        'theme.anime.synonyms',
-                        'type_sequence_version',
-                    ]),
-                    'query_by_weights' => '10,8,6,5,5,4,4',
+                    'query_by' => 'song_title,song_title_native,type_sequence_version,anime_title,anime_title_english,anime_title_native,anime_synonyms,version',
+                    'query_by_weights' => '10,8,6,6,5,5,4,1',
                 ],
             ],
             Artist::class => [
                 'collection-schema' => [
-                    'enable_nested_fields' => true,
                     'fields' => [
-                        [
-                            'name' => 'id',
-                            'type' => 'string',
-                        ],
                         [
                             'name' => 'name',
                             'type' => 'string',
+                            'facet' => true,
+                            'optional' => false,
                             'sort' => true,
                         ],
                         [
                             'name' => 'name_native',
                             'type' => 'string',
+                            'facet' => false,
                             'optional' => true,
-                        ],
-                        [
-                            'name' => 'synonyms',
-                            'type' => 'string[]',
-                        ],
-                        [
-                            'name' => 'as',
-                            'type' => 'string[]',
+                            'sort' => false,
                         ],
                         [
                             'name' => 'created_at',
                             'type' => 'int64',
+                            'facet' => false,
+                            'optional' => false,
+                            'sort' => true,
+                        ],
+                        [
+                            'name' => 'as',
+                            'type' => 'string',
+                            'facet' => false,
+                            'optional' => false,
+                            'sort' => false,
+                        ],
+                        [
+                            'name' => 'synonyms',
+                            'type' => 'string',
+                            'facet' => false,
+                            'optional' => false,
+                            'sort' => false,
                         ],
                         [
                             'name' => 'search_text',
                             'type' => 'string',
+                            'facet' => false,
+                            'optional' => false,
+                            'sort' => false,
                         ],
                     ],
                 ],
                 'search-parameters' => [
-                    'query_by' => implode(',', [
-                        'name',
-                        'name_native',
-                        'synonyms',
-                        'as',
-                        'search_text',
-                    ]),
+                    'query_by' => 'name,name_native,synonyms,as,search_text',
                     'query_by_weights' => '10,8,6,3,1',
-                    'text_match_type' => 'sum_score',
                 ],
             ],
-            Series::class => [
+            Group::class => [
                 'collection-schema' => [
-                    'enable_nested_fields' => true,
                     'fields' => [
                         [
-                            'name' => 'id',
+                            'name' => 'name',
                             'type' => 'string',
-                        ],
-                        [
-                            'name' => 'title',
-                            'type' => 'string',
+                            'facet' => false,
+                            'optional' => false,
                             'sort' => true,
                         ],
                         [
                             'name' => 'created_at',
                             'type' => 'int64',
+                            'facet' => false,
+                            'optional' => false,
                             'sort' => true,
-                        ],
-                        [
-                            'name' => 'anime',
-                            'type' => 'object[]',
                         ],
                     ],
                 ],
                 'search-parameters' => [
-                    'query_by' => implode(',', [
-                        'title',
-                        'anime.title_english',
-                        'anime.title_native',
-                        'anime.synonyms',
-                    ]),
+                    'query_by' => 'name',
+                    'query_by_weights' => '10',
+                ],
+            ],
+            Series::class => [
+                'collection-schema' => [
+                    'fields' => [
+                        [
+                            'name' => 'title',
+                            'type' => 'string',
+                            'facet' => true,
+                            'optional' => false,
+                            'sort' => true,
+                        ],
+                        [
+                            'name' => 'anime_title_english',
+                            'type' => 'string',
+                            'facet' => false,
+                            'optional' => false,
+                            'sort' => false,
+                        ],
+                        [
+                            'name' => 'anime_title_native',
+                            'type' => 'string',
+                            'facet' => false,
+                            'optional' => false,
+                            'sort' => false,
+                        ],
+                        [
+                            'name' => 'anime_synonyms',
+                            'type' => 'string',
+                            'facet' => false,
+                            'optional' => false,
+                            'sort' => false,
+                        ],
+                        [
+                            'name' => 'created_at',
+                            'type' => 'int64',
+                            'facet' => false,
+                            'optional' => false,
+                            'sort' => true,
+                        ],
+                    ],
+                ],
+                'search-parameters' => [
+                    'query_by' => 'title,anime_title_english,anime_title_native,anime_synonyms',
                     'query_by_weights' => '10,8,8,6',
                 ],
             ],
@@ -471,22 +583,25 @@ return [
                 'collection-schema' => [
                     'fields' => [
                         [
-                            'name' => 'id',
-                            'type' => 'string',
-                        ],
-                        [
                             'name' => 'title',
                             'type' => 'string',
+                            'facet' => false,
                             'optional' => true,
+                            'sort' => true,
                         ],
                         [
                             'name' => 'title_native',
                             'type' => 'string',
+                            'facet' => false,
                             'optional' => true,
+                            'sort' => true,
                         ],
                         [
                             'name' => 'created_at',
                             'type' => 'int64',
+                            'facet' => false,
+                            'optional' => false,
+                            'sort' => true,
                         ],
                     ],
                 ],
@@ -499,53 +614,55 @@ return [
                 'collection-schema' => [
                     'fields' => [
                         [
-                            'name' => 'id',
-                            'type' => 'string',
-                        ],
-                        [
                             'name' => 'name',
                             'type' => 'string',
+                            'facet' => true,
+                            'optional' => false,
                             'sort' => true,
                         ],
                         [
                             'name' => 'created_at',
                             'type' => 'int64',
+                            'facet' => false,
+                            'optional' => false,
                             'sort' => true,
                         ],
                     ],
                 ],
                 'search-parameters' => [
                     'query_by' => 'name',
+                    'query_by_weights' => '10',
                 ],
             ],
             Video::class => [
                 'collection-schema' => [
-                    'enable_nested_fields' => true,
                     'fields' => [
-                        [
-                            'name' => 'id',
-                            'type' => 'string',
-                        ],
-                        [
-                            'name' => 'created_at',
-                            'type' => 'int64',
-                        ],
                         [
                             'name' => 'filename',
                             'type' => 'string',
+                            'facet' => false,
+                            'optional' => false,
+                            'sort' => false,
                         ],
                         [
                             'name' => 'tags',
                             'type' => 'string',
+                            'facet' => false,
+                            'optional' => false,
+                            'sort' => false,
+                        ],
+                        [
+                            'name' => 'created_at',
+                            'type' => 'int64',
+                            'facet' => false,
+                            'optional' => false,
+                            'sort' => true,
                         ],
                     ],
                 ],
                 'search-parameters' => [
-                    'query_by' => implode(',', [
-                        'filename',
-                        'tags',
-                    ]),
-                    'query_by_weights' => '10,5',
+                    'query_by' => 'filename,tags',
+                    'query_by_weights' => '10,4',
                 ],
             ],
         ],

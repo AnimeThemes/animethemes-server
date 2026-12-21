@@ -48,26 +48,6 @@ test('forbidden', function (): void {
     $response->assertForbidden();
 });
 
-test('trashed', function (): void {
-    $anime = Anime::factory()->trashed()->createOne();
-
-    $season = Arr::random(AnimeSeason::cases());
-    $mediaFormat = Arr::random(AnimeFormat::cases());
-
-    $parameters = array_merge(
-        Anime::factory()->raw(),
-        [Anime::ATTRIBUTE_SEASON => $season->localize(), 'media_format' => $mediaFormat->localize()],
-    );
-
-    $user = User::factory()->withPermissions(CrudPermission::UPDATE->format(Anime::class))->createOne();
-
-    Sanctum::actingAs($user);
-
-    $response = put(route('api.anime.update', ['anime' => $anime] + $parameters));
-
-    $response->assertNotFound();
-});
-
 test('update', function (): void {
     $anime = Anime::factory()->createOne();
 

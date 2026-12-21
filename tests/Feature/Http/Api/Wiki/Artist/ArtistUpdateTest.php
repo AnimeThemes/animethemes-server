@@ -33,20 +33,6 @@ test('forbidden', function (): void {
     $response->assertForbidden();
 });
 
-test('trashed', function (): void {
-    $artist = Artist::factory()->trashed()->createOne();
-
-    $parameters = Artist::factory()->raw();
-
-    $user = User::factory()->withPermissions(CrudPermission::UPDATE->format(Artist::class))->createOne();
-
-    Sanctum::actingAs($user);
-
-    $response = put(route('api.artist.update', ['artist' => $artist] + $parameters));
-
-    $response->assertNotFound();
-});
-
 test('update', function (): void {
     $artist = Artist::factory()->createOne();
 

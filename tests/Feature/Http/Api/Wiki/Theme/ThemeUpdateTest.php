@@ -46,28 +46,6 @@ test('forbidden', function (): void {
     $response->assertForbidden();
 });
 
-test('trashed', function (): void {
-    $theme = Theme::factory()
-        ->trashed()
-        ->for(Anime::factory())
-        ->createOne();
-
-    $type = Arr::random(ThemeType::cases());
-
-    $parameters = array_merge(
-        Theme::factory()->raw(),
-        [Theme::ATTRIBUTE_TYPE => $type->localize()],
-    );
-
-    $user = User::factory()->withPermissions(CrudPermission::UPDATE->format(Theme::class))->createOne();
-
-    Sanctum::actingAs($user);
-
-    $response = put(route('api.animetheme.update', ['animetheme' => $theme] + $parameters));
-
-    $response->assertNotFound();
-});
-
 test('update', function (): void {
     $theme = Theme::factory()->for(Anime::factory())->createOne();
 

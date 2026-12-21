@@ -40,25 +40,6 @@ test('default', function (): void {
     );
 });
 
-test('soft delete', function (): void {
-    $image = Image::factory()->trashed()->createOne();
-
-    $image->unsetRelations();
-
-    $response = get(route('api.image.show', ['image' => $image]));
-
-    $response->assertJson(
-        json_decode(
-            json_encode(
-                new ImageJsonResource($image, new Query())
-                    ->response()
-                    ->getData()
-            ),
-            true
-        )
-    );
-});
-
 test('allowed include paths', function (): void {
     $schema = new ImageSchema();
 

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 use App\Events\Wiki\SongStaff\SongStaffCreated;
 use App\Events\Wiki\SongStaff\SongStaffDeleted;
-use App\Events\Wiki\SongStaff\SongStaffRestored;
 use App\Events\Wiki\SongStaff\SongStaffUpdated;
 use App\Models\Wiki\SongStaff;
 use Illuminate\Support\Arr;
@@ -22,22 +21,6 @@ test('song staff deleted event dispatched', function (): void {
     $staff->delete();
 
     Event::assertDispatched(SongStaffDeleted::class);
-});
-
-test('song staff restored event dispatched', function (): void {
-    $staff = SongStaff::factory()->createOne();
-
-    $staff->restore();
-
-    Event::assertDispatched(SongStaffRestored::class);
-});
-
-test('song staff restores quietly', function (): void {
-    $staff = SongStaff::factory()->createOne();
-
-    $staff->restore();
-
-    Event::assertNotDispatched(SongStaffUpdated::class);
 });
 
 test('song staff updated event dispatched', function (): void {

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 use App\Events\Auth\User\UserCreated;
 use App\Events\Auth\User\UserDeleted;
-use App\Events\Auth\User\UserRestored;
 use App\Events\Auth\User\UserUpdated;
 use App\Models\Auth\User;
 use Illuminate\Support\Arr;
@@ -22,22 +21,6 @@ test('user deleted event dispatched', function (): void {
     $user->delete();
 
     Event::assertDispatched(UserDeleted::class);
-});
-
-test('user restored event dispatched', function (): void {
-    $user = User::factory()->createOne();
-
-    $user->restore();
-
-    Event::assertDispatched(UserRestored::class);
-});
-
-test('user restores quietly', function (): void {
-    $user = User::factory()->createOne();
-
-    $user->restore();
-
-    Event::assertNotDispatched(UserUpdated::class);
 });
 
 test('user updated event dispatched', function (): void {

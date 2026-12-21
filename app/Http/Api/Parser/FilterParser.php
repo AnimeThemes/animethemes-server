@@ -6,7 +6,6 @@ namespace App\Http\Api\Parser;
 
 use App\Http\Api\Criteria\Filter\Criteria;
 use App\Http\Api\Criteria\Filter\HasCriteria;
-use App\Http\Api\Criteria\Filter\TrashedCriteria;
 use App\Http\Api\Criteria\Filter\WhereCriteria;
 use App\Http\Api\Criteria\Filter\WhereInCriteria;
 use App\Http\Api\Scope\GlobalScope;
@@ -62,10 +61,6 @@ class FilterParser extends Parser
     protected static function parseCriteria(Scope $scope, string $filterParam, mixed $filterValues): Criteria
     {
         $param = Str::lower($filterParam);
-
-        if (Str::of($param)->explode(Criteria::PARAM_SEPARATOR)->contains(TrashedCriteria::PARAM_VALUE)) {
-            return TrashedCriteria::make($scope, $param, $filterValues);
-        }
 
         if (Str::of($param)->explode(Criteria::PARAM_SEPARATOR)->contains(HasCriteria::PARAM_VALUE)) {
             return HasCriteria::make($scope, $filterParam, $filterValues);

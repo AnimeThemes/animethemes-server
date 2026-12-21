@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\Wiki;
 
 use App\Actions\Http\Api\DestroyAction;
-use App\Actions\Http\Api\ForceDeleteAction;
 use App\Actions\Http\Api\IndexAction;
-use App\Actions\Http\Api\RestoreAction;
 use App\Actions\Http\Api\ShowAction;
 use App\Actions\Http\Api\StoreAction;
 use App\Actions\Http\Api\UpdateAction;
@@ -66,23 +64,9 @@ class SeriesController extends BaseController
         return new SeriesJsonResource($updated, new Query());
     }
 
-    public function destroy(Series $series, DestroyAction $action): SeriesJsonResource
+    public function destroy(Series $series, DestroyAction $action): JsonResponse
     {
-        $deleted = $action->destroy($series);
-
-        return new SeriesJsonResource($deleted, new Query());
-    }
-
-    public function restore(Series $series, RestoreAction $action): SeriesJsonResource
-    {
-        $restored = $action->restore($series);
-
-        return new SeriesJsonResource($restored, new Query());
-    }
-
-    public function forceDelete(Series $series, ForceDeleteAction $action): JsonResponse
-    {
-        $message = $action->forceDelete($series);
+        $message = $action->delete($series);
 
         return new JsonResponse([
             'message' => $message,

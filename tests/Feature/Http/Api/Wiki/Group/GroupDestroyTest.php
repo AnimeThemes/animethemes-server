@@ -29,18 +29,6 @@ test('forbidden', function (): void {
     $response->assertForbidden();
 });
 
-test('trashed', function (): void {
-    $group = Group::factory()->trashed()->createOne();
-
-    $user = User::factory()->withPermissions(CrudPermission::DELETE->format(Group::class))->createOne();
-
-    Sanctum::actingAs($user);
-
-    $response = delete(route('api.group.destroy', ['group' => $group]));
-
-    $response->assertNotFound();
-});
-
 test('deleted', function (): void {
     $group = Group::factory()->createOne();
 
@@ -51,5 +39,5 @@ test('deleted', function (): void {
     $response = delete(route('api.group.destroy', ['group' => $group]));
 
     $response->assertOk();
-    $this->assertSoftDeleted($group);
+    $this->assertModelMissing($group);
 });

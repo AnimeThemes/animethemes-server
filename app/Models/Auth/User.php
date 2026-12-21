@@ -4,16 +4,12 @@ declare(strict_types=1);
 
 namespace App\Models\Auth;
 
-use App\Concerns\Models\SoftDeletes;
 use App\Contracts\Models\HasSubtitle;
 use App\Contracts\Models\Nameable;
-use App\Contracts\Models\SoftDeletable;
 use App\Enums\Auth\Role;
 use App\Enums\Auth\SpecialPermission;
-use App\Enums\Http\Api\Filter\ComparisonOperator;
 use App\Events\Auth\User\UserCreated;
 use App\Events\Auth\User\UserDeleted;
-use App\Events\Auth\User\UserRestored;
 use App\Events\Auth\User\UserUpdated;
 use App\Models\Admin\Activity;
 use App\Models\List\ExternalProfile;
@@ -29,7 +25,6 @@ use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\DateFormat;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Attributes\Table;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
@@ -74,7 +69,7 @@ use Spatie\Permission\Traits\HasRoles;
     User::ATTRIBUTE_TWO_FACTOR_SECRET,
 ])]
 #[Table(User::TABLE)]
-class User extends Authenticatable implements Auditable, FilamentUser, HasAvatar, HasSubtitle, MustVerifyEmail, Nameable, SoftDeletable
+class User extends Authenticatable implements Auditable, FilamentUser, HasAvatar, HasSubtitle, MustVerifyEmail, Nameable
 {
     use HasApiTokens;
     use HasAudits;
@@ -82,7 +77,6 @@ class User extends Authenticatable implements Auditable, FilamentUser, HasAvatar
     use HasRoles;
     use HasSanctions;
     use Notifiable;
-    use SoftDeletes;
     use TwoFactorAuthenticatable;
 
     final public const string TABLE = 'users';
@@ -139,7 +133,6 @@ class User extends Authenticatable implements Auditable, FilamentUser, HasAvatar
     protected $dispatchesEvents = [
         'created' => UserCreated::class,
         'deleted' => UserDeleted::class,
-        'restored' => UserRestored::class,
         'updated' => UserUpdated::class,
     ];
 
@@ -268,17 +261,5 @@ class User extends Authenticatable implements Auditable, FilamentUser, HasAvatar
         }
 
         return $notifications->whereNot(Notification::ATTRIBUTE_TYPE, FilamentNotification::class);
-    }
-
-    /**
-     * Get the prunable model query.
-     */
-    public function prunable(): Builder
-    {
-        return static::onlyTrashed()->where(
-            self::ATTRIBUTE_DELETED_AT,
-            ComparisonOperator::LTE->value,
-            now()->subMonth()
-        );
     }
 }

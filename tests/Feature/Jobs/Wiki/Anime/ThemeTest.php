@@ -5,7 +5,6 @@ declare(strict_types=1);
 use App\Constants\FeatureConstants;
 use App\Events\Wiki\Theme\ThemeCreated;
 use App\Events\Wiki\Theme\ThemeDeleted;
-use App\Events\Wiki\Theme\ThemeRestored;
 use App\Events\Wiki\Theme\ThemeUpdated;
 use App\Jobs\SendDiscordNotificationJob;
 use App\Models\Wiki\Anime;
@@ -36,20 +35,6 @@ test('theme deleted sends discord notification', function (): void {
     Event::fakeExcept(ThemeDeleted::class);
 
     $theme->delete();
-
-    Bus::assertDispatched(SendDiscordNotificationJob::class);
-});
-
-test('theme restored sends discord notification', function (): void {
-    $theme = Theme::factory()
-        ->for(Anime::factory())
-        ->createOne();
-
-    Feature::activate(FeatureConstants::ALLOW_DISCORD_NOTIFICATIONS);
-    Bus::fake(SendDiscordNotificationJob::class);
-    Event::fakeExcept(ThemeRestored::class);
-
-    $theme->restore();
 
     Bus::assertDispatched(SendDiscordNotificationJob::class);
 });

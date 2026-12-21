@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\Document;
 
 use App\Actions\Http\Api\DestroyAction;
-use App\Actions\Http\Api\ForceDeleteAction;
 use App\Actions\Http\Api\IndexAction;
-use App\Actions\Http\Api\RestoreAction;
 use App\Actions\Http\Api\ShowAction;
 use App\Actions\Http\Api\StoreAction;
 use App\Actions\Http\Api\UpdateAction;
@@ -64,23 +62,9 @@ class PageController extends BaseController
         return new PageJsonResource($updated, new Query());
     }
 
-    public function destroy(Page $page, DestroyAction $action): PageJsonResource
+    public function destroy(Page $page, DestroyAction $action): JsonResponse
     {
-        $deleted = $action->destroy($page);
-
-        return new PageJsonResource($deleted, new Query());
-    }
-
-    public function restore(Page $page, RestoreAction $action): PageJsonResource
-    {
-        $restored = $action->restore($page);
-
-        return new PageJsonResource($restored, new Query());
-    }
-
-    public function forceDelete(Page $page, ForceDeleteAction $action): JsonResponse
-    {
-        $message = $action->forceDelete($page);
+        $message = $action->delete($page);
 
         return new JsonResponse([
             'message' => $message,

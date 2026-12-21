@@ -6,7 +6,6 @@ namespace App\Events\Wiki\Synonym;
 
 use App\Contracts\Events\UpdateRelatedIndicesEvent;
 use App\Events\Base\Wiki\WikiDeletedEvent;
-use App\Filament\Resources\Wiki\SynonymResource as SynonymFilament;
 use App\Models\Wiki\Anime;
 use App\Models\Wiki\Artist;
 use App\Models\Wiki\Entry;
@@ -23,16 +22,6 @@ class SynonymDeleted extends WikiDeletedEvent implements UpdateRelatedIndicesEve
     protected function getDiscordMessageDescription(): string
     {
         return "Synonym '**{$this->getModel()->getName()}**' has been deleted for {$this->privateLabel($this->getModel()->synonymable)} '**{$this->getModel()->synonymable->getName()}**'.";
-    }
-
-    protected function getNotificationMessage(): string
-    {
-        return "Synonym '{$this->getModel()->getName()}' has been deleted for {$this->privateLabel($this->getModel()->synonymable)} '{$this->getModel()->synonymable->getName()}'. It will be automatically pruned in one week. Please review.";
-    }
-
-    protected function getFilamentNotificationUrl(): string
-    {
-        return SynonymFilament::getUrl('view', ['record' => $this->getModel()]);
     }
 
     public function updateRelatedIndices(): void

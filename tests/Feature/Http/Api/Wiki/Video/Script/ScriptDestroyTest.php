@@ -29,18 +29,6 @@ test('forbidden', function (): void {
     $response->assertForbidden();
 });
 
-test('trashed', function (): void {
-    $script = VideoScript::factory()->trashed()->createOne();
-
-    $user = User::factory()->withPermissions(CrudPermission::DELETE->format(VideoScript::class))->createOne();
-
-    Sanctum::actingAs($user);
-
-    $response = delete(route('api.videoscript.destroy', ['videoscript' => $script]));
-
-    $response->assertNotFound();
-});
-
 test('deleted', function (): void {
     $script = VideoScript::factory()->createOne();
 
@@ -51,5 +39,5 @@ test('deleted', function (): void {
     $response = delete(route('api.videoscript.destroy', ['videoscript' => $script]));
 
     $response->assertOk();
-    $this->assertSoftDeleted($script);
+    $this->assertModelMissing($script);
 });

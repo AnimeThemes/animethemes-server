@@ -6,7 +6,6 @@ namespace App\Events\Wiki\SongStaff;
 
 use App\Contracts\Events\UpdateRelatedIndicesEvent;
 use App\Events\Base\Wiki\WikiDeletedEvent;
-use App\Filament\Resources\Wiki\SongStaffResource;
 use App\Models\Wiki\Artist;
 use App\Models\Wiki\SongStaff;
 
@@ -36,16 +35,6 @@ class SongStaffDeleted extends WikiDeletedEvent implements UpdateRelatedIndicesE
         }
 
         return "Song '**{$song->getName()}**' has been detached from Artist '**{$artistName}**' as '**{$staff->role}**'.";
-    }
-
-    protected function getNotificationMessage(): string
-    {
-        return "Song Staff '{$this->getModel()->getName()}' has been deleted. It will be automatically pruned in one week. Please review.";
-    }
-
-    protected function getFilamentNotificationUrl(): string
-    {
-        return SongStaffResource::getUrl('view', ['record' => $this->getModel()]);
     }
 
     public function updateRelatedIndices(): void

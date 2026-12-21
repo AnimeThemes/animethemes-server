@@ -4,14 +4,11 @@ declare(strict_types=1);
 
 namespace App\Models\Wiki;
 
-use App\Concerns\Models\SoftDeletes;
 use App\Contracts\Models\HasResources;
 use App\Contracts\Models\Nameable;
-use App\Contracts\Models\SoftDeletable;
 use App\Enums\Models\Wiki\ResourceSite;
 use App\Events\Wiki\ExternalResource\ExternalResourceCreated;
 use App\Events\Wiki\ExternalResource\ExternalResourceDeleted;
-use App\Events\Wiki\ExternalResource\ExternalResourceRestored;
 use App\Events\Wiki\ExternalResource\ExternalResourceUpdated;
 use App\Models\BaseModel;
 use App\Pivots\Morph\Resourceable;
@@ -46,11 +43,10 @@ use OwenIt\Auditing\Contracts\Auditable;
  * @method static ExternalResourceFactory factory(...$parameters)
  */
 #[Table(ExternalResource::TABLE, ExternalResource::ATTRIBUTE_ID)]
-class ExternalResource extends BaseModel implements Auditable, SoftDeletable
+class ExternalResource extends BaseModel implements Auditable
 {
     use HasAudits;
     use HasFactory;
-    use SoftDeletes;
 
     final public const string TABLE = 'resources';
 
@@ -103,7 +99,6 @@ class ExternalResource extends BaseModel implements Auditable, SoftDeletable
     protected $dispatchesEvents = [
         'created' => ExternalResourceCreated::class,
         'deleted' => ExternalResourceDeleted::class,
-        'restored' => ExternalResourceRestored::class,
         'updated' => ExternalResourceUpdated::class,
     ];
 

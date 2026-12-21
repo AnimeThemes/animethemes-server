@@ -31,25 +31,6 @@ test('default', function (): void {
     );
 });
 
-test('soft delete', function (): void {
-    $page = Page::factory()->trashed()->createOne();
-
-    $page->unsetRelations();
-
-    $response = get(route('api.page.show', ['page' => $page]));
-
-    $response->assertJson(
-        json_decode(
-            json_encode(
-                new PageJsonResource($page, new Query())
-                    ->response()
-                    ->getData()
-            ),
-            true
-        )
-    );
-});
-
 test('sparse fieldsets', function (): void {
     $schema = new PageSchema();
 

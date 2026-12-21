@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\Wiki;
 
 use App\Actions\Http\Api\DestroyAction;
-use App\Actions\Http\Api\ForceDeleteAction;
 use App\Actions\Http\Api\IndexAction;
-use App\Actions\Http\Api\RestoreAction;
 use App\Actions\Http\Api\ShowAction;
 use App\Actions\Http\Api\StoreAction;
 use App\Actions\Http\Api\UpdateAction;
@@ -66,23 +64,9 @@ class SynonymController extends BaseController
         return new SynonymJsonResource($updated, new Query());
     }
 
-    public function destroy(Synonym $synonym, DestroyAction $action): SynonymJsonResource
+    public function destroy(Synonym $synonym, DestroyAction $action): JsonResponse
     {
-        $deleted = $action->destroy($synonym);
-
-        return new SynonymJsonResource($deleted, new Query());
-    }
-
-    public function restore(Synonym $synonym, RestoreAction $action): SynonymJsonResource
-    {
-        $restored = $action->restore($synonym);
-
-        return new SynonymJsonResource($restored, new Query());
-    }
-
-    public function forceDelete(Synonym $synonym, ForceDeleteAction $action): JsonResponse
-    {
-        $message = $action->forceDelete($synonym);
+        $message = $action->delete($synonym);
 
         return new JsonResponse([
             'message' => $message,

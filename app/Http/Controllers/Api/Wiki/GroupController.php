@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\Wiki;
 
 use App\Actions\Http\Api\DestroyAction;
-use App\Actions\Http\Api\ForceDeleteAction;
 use App\Actions\Http\Api\IndexAction;
-use App\Actions\Http\Api\RestoreAction;
 use App\Actions\Http\Api\ShowAction;
 use App\Actions\Http\Api\StoreAction;
 use App\Actions\Http\Api\UpdateAction;
@@ -66,23 +64,9 @@ class GroupController extends BaseController
         return new GroupJsonResource($updated, new Query());
     }
 
-    public function destroy(Group $group, DestroyAction $action): GroupJsonResource
+    public function destroy(Group $group, DestroyAction $action): JsonResponse
     {
-        $deleted = $action->destroy($group);
-
-        return new GroupJsonResource($deleted, new Query());
-    }
-
-    public function restore(Group $group, RestoreAction $action): GroupJsonResource
-    {
-        $restored = $action->restore($group);
-
-        return new GroupJsonResource($restored, new Query());
-    }
-
-    public function forceDelete(Group $group, ForceDeleteAction $action): JsonResponse
-    {
-        $message = $action->forceDelete($group);
+        $message = $action->delete($group);
 
         return new JsonResponse([
             'message' => $message,

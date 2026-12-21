@@ -8,7 +8,6 @@ use App\Contracts\Http\Api\InteractsWithSchema;
 use App\Http\Api\Schema\Schema;
 use App\Http\Controllers\Controller;
 use App\Http\Middleware\Auth\Authenticate;
-use Illuminate\Auth\Middleware\Authorize;
 use Illuminate\Support\Str;
 
 abstract class BaseController extends Controller implements InteractsWithSchema
@@ -17,8 +16,6 @@ abstract class BaseController extends Controller implements InteractsWithSchema
     {
         $this->authorizeResource($model, $parameter);
         $this->middleware(Authenticate::using('sanctum'))->except(['index', 'show']);
-        $this->middleware(Authorize::using('restore', $parameter))->only('restore');
-        $this->middleware(Authorize::using('forceDelete', $parameter))->only('forceDelete');
     }
 
     /**

@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Storage;
 /**
  * @extends BaseEvent<Image>
  */
-class ImageForceDeleting extends BaseEvent implements RemoveFromStorageEvent
+class ImageDeleting extends BaseEvent implements RemoveFromStorageEvent
 {
     public function removeFromStorage(): void
     {

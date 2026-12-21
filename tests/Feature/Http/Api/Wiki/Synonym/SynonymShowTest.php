@@ -33,28 +33,6 @@ test('default', function (): void {
     );
 });
 
-test('soft delete', function (): void {
-    $synonym = Synonym::factory()
-        ->trashed()
-        ->forAnime()
-        ->createOne();
-
-    $synonym->unsetRelations();
-
-    $response = get(route('api.synonym.show', ['synonym' => $synonym]));
-
-    $response->assertJson(
-        json_decode(
-            json_encode(
-                new SynonymJsonResource($synonym, new Query())
-                    ->response()
-                    ->getData()
-            ),
-            true
-        )
-    );
-});
-
 test('sparse fieldsets', function (): void {
     $schema = new SynonymSchema();
 

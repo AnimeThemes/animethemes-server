@@ -33,20 +33,6 @@ test('forbidden', function (): void {
     $response->assertForbidden();
 });
 
-test('trashed', function (): void {
-    $script = VideoScript::factory()->trashed()->createOne();
-
-    $parameters = VideoScript::factory()->raw();
-
-    $user = User::factory()->withPermissions(CrudPermission::UPDATE->format(VideoScript::class))->createOne();
-
-    Sanctum::actingAs($user);
-
-    $response = put(route('api.videoscript.update', ['videoscript' => $script] + $parameters));
-
-    $response->assertNotFound();
-});
-
 test('update', function (): void {
     $script = VideoScript::factory()->createOne();
 

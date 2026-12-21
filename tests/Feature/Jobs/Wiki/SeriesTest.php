@@ -5,7 +5,6 @@ declare(strict_types=1);
 use App\Constants\FeatureConstants;
 use App\Events\Wiki\Series\SeriesCreated;
 use App\Events\Wiki\Series\SeriesDeleted;
-use App\Events\Wiki\Series\SeriesRestored;
 use App\Events\Wiki\Series\SeriesUpdated;
 use App\Jobs\SendDiscordNotificationJob;
 use App\Models\Wiki\Series;
@@ -31,18 +30,6 @@ test('series deleted sends discord notification', function (): void {
     Event::fakeExcept(SeriesDeleted::class);
 
     $series->delete();
-
-    Bus::assertDispatched(SendDiscordNotificationJob::class);
-});
-
-test('series restored sends discord notification', function (): void {
-    $series = Series::factory()->createOne();
-
-    Feature::activate(FeatureConstants::ALLOW_DISCORD_NOTIFICATIONS);
-    Bus::fake(SendDiscordNotificationJob::class);
-    Event::fakeExcept(SeriesRestored::class);
-
-    $series->restore();
 
     Bus::assertDispatched(SendDiscordNotificationJob::class);
 });

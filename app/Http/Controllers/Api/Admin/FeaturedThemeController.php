@@ -70,7 +70,7 @@ class FeaturedThemeController extends BaseController
 
     public function destroy(FeaturedTheme $featuredtheme, DestroyAction $action): JsonResponse
     {
-        $message = $action->forceDelete($featuredtheme);
+        $message = $action->delete($featuredtheme);
 
         return new JsonResponse([
             'message' => $message,

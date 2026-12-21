@@ -40,27 +40,6 @@ test('forbidden', function (): void {
     $response->assertForbidden();
 });
 
-test('trashed', function (): void {
-    $resource = ExternalResource::factory()
-        ->trashed()
-        ->createOne([
-            ExternalResource::ATTRIBUTE_SITE => ResourceSite::OFFICIAL_SITE,
-        ]);
-
-    $parameters = array_merge(
-        ExternalResource::factory()->raw(),
-        [ExternalResource::ATTRIBUTE_SITE => ResourceSite::OFFICIAL_SITE->localize()]
-    );
-
-    $user = User::factory()->withPermissions(CrudPermission::UPDATE->format(ExternalResource::class))->createOne();
-
-    Sanctum::actingAs($user);
-
-    $response = put(route('api.resource.update', ['resource' => $resource] + $parameters));
-
-    $response->assertNotFound();
-});
-
 test('update', function (): void {
     $resource = ExternalResource::factory()->createOne([
         ExternalResource::ATTRIBUTE_SITE => ResourceSite::OFFICIAL_SITE,

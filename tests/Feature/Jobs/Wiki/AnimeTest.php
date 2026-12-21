@@ -5,7 +5,6 @@ declare(strict_types=1);
 use App\Constants\FeatureConstants;
 use App\Events\Wiki\Anime\AnimeCreated;
 use App\Events\Wiki\Anime\AnimeDeleted;
-use App\Events\Wiki\Anime\AnimeRestored;
 use App\Events\Wiki\Anime\AnimeUpdated;
 use App\Jobs\SendDiscordNotificationJob;
 use App\Models\Wiki\Anime;
@@ -31,18 +30,6 @@ test('anime deleted sends discord notification', function (): void {
     Event::fakeExcept(AnimeDeleted::class);
 
     $anime->delete();
-
-    Bus::assertDispatched(SendDiscordNotificationJob::class);
-});
-
-test('anime restored sends discord notification', function (): void {
-    $anime = Anime::factory()->createOne();
-
-    Feature::activate(FeatureConstants::ALLOW_DISCORD_NOTIFICATIONS);
-    Bus::fake(SendDiscordNotificationJob::class);
-    Event::fakeExcept(AnimeRestored::class);
-
-    $anime->restore();
 
     Bus::assertDispatched(SendDiscordNotificationJob::class);
 });

@@ -44,25 +44,6 @@ test('default', function (): void {
     );
 });
 
-test('soft delete', function (): void {
-    $song = Song::factory()->trashed()->createOne();
-
-    $song->unsetRelations();
-
-    $response = get(route('api.song.show', ['song' => $song]));
-
-    $response->assertJson(
-        json_decode(
-            json_encode(
-                new SongJsonResource($song, new Query())
-                    ->response()
-                    ->getData()
-            ),
-            true
-        )
-    );
-});
-
 test('allowed include paths', function (): void {
     $schema = new SongSchema();
 

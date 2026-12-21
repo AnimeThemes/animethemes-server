@@ -29,18 +29,6 @@ test('forbidden', function (): void {
     $response->assertForbidden();
 });
 
-test('trashed', function (): void {
-    $artist = Artist::factory()->trashed()->createOne();
-
-    $user = User::factory()->withPermissions(CrudPermission::DELETE->format(Artist::class))->createOne();
-
-    Sanctum::actingAs($user);
-
-    $response = delete(route('api.artist.destroy', ['artist' => $artist]));
-
-    $response->assertNotFound();
-});
-
 test('deleted', function (): void {
     $artist = Artist::factory()->createOne();
 
@@ -51,5 +39,5 @@ test('deleted', function (): void {
     $response = delete(route('api.artist.destroy', ['artist' => $artist]));
 
     $response->assertOk();
-    $this->assertSoftDeleted($artist);
+    $this->assertModelMissing($artist);
 });
