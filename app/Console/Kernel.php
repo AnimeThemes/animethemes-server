@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Console;
 
-use App\Console\Commands\Models\SyncEntryTracksCountCommand;
 use App\Console\Commands\Models\UpdateAnimeDateCommand;
 use App\Console\Commands\Repositories\Storage\Admin\DumpReconcileCommand;
 use App\Console\Commands\Storage\Admin\AdminDumpCommand;
@@ -42,58 +41,58 @@ class Kernel extends ConsoleKernel
             ->storeOutput()
             ->everyFifteenMinutes();
 
-        $schedule->command(AdminDumpCommand::class)
-            ->withoutOverlapping()
-            ->runInBackground()
-            ->storeOutput()
-            ->weekly()
-            ->mondays();
+        // $schedule->command(AdminDumpCommand::class)
+        //     ->withoutOverlapping()
+        //     ->runInBackground()
+        //     ->storeOutput()
+        //     ->weekly()
+        //     ->mondays();
 
-        $schedule->command(AuthDumpCommand::class)
-            ->withoutOverlapping()
-            ->runInBackground()
-            ->storeOutput()
-            ->weekly()
-            ->mondays();
+        // $schedule->command(AuthDumpCommand::class)
+        //     ->withoutOverlapping()
+        //     ->runInBackground()
+        //     ->storeOutput()
+        //     ->weekly()
+        //     ->mondays();
 
-        $schedule->command(ContentDumpCommand::class)
-            ->withoutOverlapping()
-            ->runInBackground()
-            ->storeOutput()
-            ->daily();
+        // $schedule->command(ContentDumpCommand::class)
+        //     ->withoutOverlapping()
+        //     ->runInBackground()
+        //     ->storeOutput()
+        //     ->daily();
 
-        $schedule->command(DocumentDumpCommand::class)
-            ->withoutOverlapping()
-            ->runInBackground()
-            ->storeOutput()
-            ->weekly()
-            ->mondays();
+        // $schedule->command(DocumentDumpCommand::class)
+        //     ->withoutOverlapping()
+        //     ->runInBackground()
+        //     ->storeOutput()
+        //     ->weekly()
+        //     ->mondays();
 
-        $schedule->command(ListDumpCommand::class)
-            ->withoutOverlapping()
-            ->runInBackground()
-            ->storeOutput()
-            ->weekly()
-            ->mondays();
+        // $schedule->command(ListDumpCommand::class)
+        //     ->withoutOverlapping()
+        //     ->runInBackground()
+        //     ->storeOutput()
+        //     ->weekly()
+        //     ->mondays();
 
-        $schedule->command(UserDumpCommand::class)
-            ->withoutOverlapping()
-            ->runInBackground()
-            ->storeOutput()
-            ->weekly()
-            ->mondays();
+        // $schedule->command(UserDumpCommand::class)
+        //     ->withoutOverlapping()
+        //     ->runInBackground()
+        //     ->storeOutput()
+        //     ->weekly()
+        //     ->mondays();
 
-        $schedule->command(DumpReconcileCommand::class)
-            ->withoutOverlapping()
-            ->runInBackground()
-            ->storeOutput()
-            ->dailyAt('00:10');
+        // $schedule->command(DumpReconcileCommand::class)
+        //     ->withoutOverlapping()
+        //     ->runInBackground()
+        //     ->storeOutput()
+        //     ->dailyAt('00:10');
 
-        $schedule->command(DumpPruneCommand::class)
-            ->withoutOverlapping()
-            ->runInBackground()
-            ->storeOutput()
-            ->dailyAt('00:15');
+        // $schedule->command(DumpPruneCommand::class)
+        //     ->withoutOverlapping()
+        //     ->runInBackground()
+        //     ->storeOutput()
+        //     ->dailyAt('00:15');
 
         $schedule->command(MonitorDatabaseCommand::class, ['--max' => 100])
             ->withoutOverlapping()
@@ -136,12 +135,6 @@ class Kernel extends ConsoleKernel
             ->runInBackground()
             ->storeOutput()
             ->hourly();
-
-        $schedule->command(SyncEntryTracksCountCommand::class)
-            ->withoutOverlapping()
-            ->runInBackground()
-            ->storeOutput()
-            ->dailyAt('23:56');
 
         $schedule->command(UpdateAnimeDateCommand::class)
             ->withoutOverlapping()
